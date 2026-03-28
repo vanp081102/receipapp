@@ -1,0 +1,137 @@
+<resources>
+    <string name="app_name">Công Thức Pha Chế</string>
+    <string name="start_cooking">Bắt đầu pha chế</string>
+    <string name="onboarding_subtitle">Hãy tham gia cộng đồng của chúng tôi\nđể nấu những món ăn ngon hơn!</string>
+    <string name="get_started">Bắt đầu ngay</string>
+
+    <string name="welcome_back">Chào mừng trở lại!</string>
+    <string name="welcome">Chào mừng!</string>
+    <string name="enter_account">Vui lòng nhập tài khoản của bạn tại đây</string>
+    <string name="email_or_phone">Email hoặc số điện thoại</string>
+    <string name="password">Mật khẩu</string>
+    <string name="forgot_password">Quên mật khẩu?</string>
+    <string name="login">Đăng nhập</string>
+    <string name="or_continue">Hoặc tiếp tục với</string>
+    <string name="google">Google</string>
+    <string name="no_account">Bạn chưa có tài khoản?</string>
+    <string name="sign_up">Đăng ký</string>
+
+    <string name="pw_must_contain">Mật khẩu của bạn phải bao gồm:</string>
+    <string name="at_least_8">Ít nhất 8 ký tự</string>
+    <string name="at_least_6">Ít nhất 6 ký tự</string>
+    <string name="contains_number">Bao gồm chữ số</string>
+
+    <string name="check_email">Kiểm tra email của bạn</string>
+    <string name="sent_code">Chúng tôi đã gửi mã xác nhận đến email của bạn</string>
+    <string name="code_expires">Mã hết hạn sau: </string>
+    <string name="timer_val">03:12</string>
+    <string name="verify">Xác nhận</string>
+    <string name="send_again">Gửi lại mã</string>
+
+    <string name="password_recovery">Khôi phục mật khẩu</string>
+    <string name="enter_email_recovery">Nhập email của bạn để khôi phục mật khẩu</string>
+    <string name="sample_email">Nhập email của bạn</string>
+    <string name="sign_in">Đăng nhập</string>
+    <string name="recovery">Khôi phục</string>
+
+    <string name="reset_password">Đặt lại mật khẩu</string>
+    <string name="enter_new_password">Vui lòng nhập mật khẩu mới của bạn</string>
+    <string name="done">Hoàn tất</string>
+    <string name="remember_me">Ghi nhớ đăng nhập</string>
+
+    <!-- Home & General -->
+    <string name="search">Tìm kiếm</string>
+    <string name="categories">Danh mục</string>
+    <string name="all">Tất cả</string>
+    <string name="newest">Mới nhất</string>
+    <string name="trending">Xu hướng</string>
+    <string name="mins">phút</string>
+    <string name="mins_bracketed">(phút)</string>
+    <string name="cancel">Hủy</string>
+    <string name="next">Tiếp theo</string>
+    <string name="back">Quay lại</string>
+    <string name="save_changes">Lưu thay đổi</string>
+    <string name="clear_all">Xóa tất cả</string>
+    <string name="apply">Áp dụng</string>
+    <string name="search_recipes_hint">Tìm kiếm công thức...</string>
+
+    <!-- Upload -->
+    <string name="add_cover_photo">Thêm ảnh bìa</string>
+    <string name="upload_limit">(tối đa 12 MB)</string>
+    <string name="food_name">Tên món ăn</string>
+    <string name="enter_food_name">Nhập tên món ăn</string>
+    <string name="description_label">Mô tả</string>
+    <string name="tell_about_food">Kể một chút về món ăn của bạn</string>
+    <string name="cooking_duration">Thời gian chế biến</string>
+    <string name="category_label">Danh mục</string>
+
+    <!-- Upload Step 2 -->
+    <string name="ingredients_label">Nguyên liệu</string>
+    <string name="enter_ingredient">Nhập nguyên liệu</string>
+    <string name="steps_label">Các bước thực hiện</string>
+    <string name="enter_step_desc">Mô tả cách làm</string>
+    <string name="add_step">Thêm bước</string>
+    <string name="post">Đăng bài</string>
+    <string name="add_ingredient_btn">+ Nguyên liệu</string>
+    <string name="add_group_btn">+ Nhóm</string>
+    <string name="success_upload">Đăng tải thành công!</string>
+    <string name="back_to_home">Quay lại trang chủ</string>
+
+    <!-- Recipe Detail -->
+    <string name="likes">Lượt thích</string>
+    <string name="description">Mô tả</string>
+    <string name="ingredients">Nguyên liệu</string>
+    <string name="steps">Các bước thực hiện</string>
+
+    <!-- Profile -->
+    <string name="recipes">Công thức</string>
+    <string name="following">Đang theo dõi</string>
+    <string name="followers">Người theo dõi</string>
+    <string name="liked">Đã thích</string>
+    <string name="edit_profile">Chỉnh sửa hồ sơ</string>
+    <string name="logout">Đăng xuất</string>
+    <string name="display_name">Tên hiển thị</string>
+    <string name="user_id">ID người dùng</string>
+    <string name="edit_profile_warning">* Tên và ID chỉ có thể đổi một lần sau mỗi 3 tháng.</string>
+    <string name="menu_language">Ngôn ngữ</string>
+    <string name="menu_theme">Giao diện sáng/tối</string>
+    <string name="select_language">Chọn ngôn ngữ</string>
+    <string name="confirm_logout">Bạn có chắc chắn muốn đăng xuất không?</string>
+
+    <!-- Admin -->
+    <string name="admin_management">Quản lý hệ thống</string>
+    <string name="users">Người dùng</string>
+    <string name="posts">Bài đăng</string>
+    <string name="search_hint">Tìm kiếm...</string>
+
+    <!-- Categories -->
+    <string name="tea">Trà</string>
+    <string name="milk_tea">Trà sữa</string>
+    <string name="fruit_tea">Trà trái cây</string>
+    <string name="macchiato">Trà kem macchiato</string>
+    <string name="topping">Topping</string>
+    <string name="others">Khác</string>
+
+    <!-- Search & Notification -->
+    <string name="history_search">Lịch sử tìm kiếm</string>
+    <string name="suggestions_for_you">Gợi ý cho bạn</string>
+    <string name="notifications">Thông báo</string>
+    <string name="scan_options">Lựa chọn Scan</string>
+    <string name="liquid_dish">Món nước</string>
+
+    <!-- Starting -->
+    <string name="starting_subtitle">Nấu ăn dễ dàng, cuộc sống tiện lợi</string>
+    <string name="start_now">Bắt đầu ngay</string>
+
+    <!-- Signup Strings -->
+    <string name="full_name">Họ và tên</string>
+    <string name="confirm_password">Xác nhận mật khẩu</string>
+    <string name="google_signin_failed">Đăng nhập Google thất bại: %1$s</string>
+    <string name="verification_email_sent">Email xác thực đã được gửi.</string>
+    <string name="error_prefix">Lỗi: %1$s</string>
+    <string name="google_signin_success">Đăng nhập Google thành công</string>
+    <string name="auth_failed_prefix">Xác thực thất bại: %1$s</string>
+
+    <!-- Google Auth -->
+    <string name="default_web_client_id">1016597255971-your-actual-id-here.apps.googleusercontent.com</string>
+</resources>

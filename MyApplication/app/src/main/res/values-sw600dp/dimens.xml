@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="profile_avatar_size">140dp</dimen>
+    <dimen name="profile_header_margin_top">60dp</dimen>
+    <dimen name="text_size_large">28sp</dimen>
+    <dimen name="text_size_medium">20sp</dimen>
+    <dimen name="text_size_small">18sp</dimen>
+    <dimen name="recipe_card_height">220dp</dimen>
+    <dimen name="grid_padding">24dp</dimen>
+</resources>

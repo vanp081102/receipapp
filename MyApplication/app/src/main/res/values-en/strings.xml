@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Recipe Mixer</string>
+    <string name="start_cooking">Start Cooking</string>
+    <string name="onboarding_subtitle">Join our community\nto cook better food!</string>
+    <string name="get_started">Get Started</string>
+
+    <string name="welcome_back">Welcome Back!</string>
+    <string name="welcome">Welcome!</string>
+    <string name="enter_account">Please enter your account here</string>
+    <string name="email_or_phone">Email or phone number</string>
+    <string name="password">Password</string>
+    <string name="forgot_password">Forgot Password?</string>
+    <string name="login">Login</string>
+    <string name="or_continue">Or continue with</string>
+    <string name="google">Google</string>
+    <string name="no_account">Don\'t have an account?</string>
+    <string name="sign_up">Sign Up</string>
+
+    <string name="pw_must_contain">Your password must contain:</string>
+    <string name="at_least_8">At least 8 characters</string>
+    <string name="at_least_6">At least 6 characters</string>
+    <string name="contains_number">Contains numbers</string>
+
+    <string name="check_email">Check your email</string>
+    <string name="sent_code">We have sent a verification code to your email</string>
+    <string name="code_expires">Code expires in: </string>
+    <string name="timer_val">03:12</string>
+    <string name="verify">Verify</string>
+    <string name="send_again">Resend code</string>
+
+    <string name="password_recovery">Password Recovery</string>
+    <string name="enter_email_recovery">Enter your email to recover password</string>
+    <string name="sample_email">Enter your email</string>
+    <string name="sign_in">Sign In</string>
+    <string name="recovery">Recovery</string>
+
+    <string name="reset_password">Reset Password</string>
+    <string name="enter_new_password">Please enter your new password</string>
+    <string name="done">Done</string>
+    <string name="remember_me">Remember me</string>
+
+    <!-- Home & General -->
+    <string name="search">Search</string>
+    <string name="categories">Categories</string>
+    <string name="all">All</string>
+    <string name="newest">Newest</string>
+    <string name="trending">Trending</string>
+    <string name="mins">mins</string>
+    <string name="mins_bracketed">(mins)</string>
+    <string name="cancel">Cancel</string>
+    <string name="next">Next</string>
+    <string name="back">Back</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="clear_all">Clear All</string>
+    <string name="apply">Apply</string>
+    <string name="search_recipes_hint">Search recipes...</string>
+
+    <!-- Upload -->
+    <string name="add_cover_photo">Add Cover Photo</string>
+    <string name="upload_limit">(max 12 MB)</string>
+    <string name="food_name">Food Name</string>
+    <string name="enter_food_name">Enter food name</string>
+    <string name="description_label">Description</string>
+    <string name="tell_about_food">Tell us about your food</string>
+    <string name="cooking_duration">Cooking Duration</string>
+    <string name="category_label">Category</string>
+
+    <!-- Upload Step 2 -->
+    <string name="ingredients_label">Ingredients</string>
+    <string name="enter_ingredient">Enter ingredient</string>
+    <string name="steps_label">Steps</string>
+    <string name="enter_step_desc">Describe how to do it</string>
+    <string name="add_step">Add Step</string>
+    <string name="post">Post</string>
+    <string name="add_ingredient_btn">+ Ingredient</string>
+
+    <!-- Recipe Detail -->
+    <string name="likes">Likes</string>
+    <string name="description">Description</string>
+    <string name="ingredients">Ingredients</string>
+    <string name="steps">Steps</string>
+
+    <!-- Profile -->
+    <string name="recipes">Recipes</string>
+    <string name="following">Following</string>
+    <string name="followers">Followers</string>
+    <string name="liked">Liked</string>
+    <string name="edit_profile">Edit Profile</string>
+    <string name="logout">Logout</string>
+    <string name="display_name">Display Name</string>
+    <string name="user_id">User ID</string>
+    <string name="edit_profile_warning">* Name and ID can only be changed once every 3 months.</string>
+    <string name="menu_language">Language</string>
+    <string name="menu_theme">Theme Dark/Light</string>
+    <string name="select_language">Select Language</string>
+    <string name="confirm_logout">Are you sure you want to log out?</string>
+
+    <!-- Admin -->
+    <string name="admin_management">System Management</string>
+    <string name="users">Users</string>
+    <string name="posts">Posts</string>
+    <string name="search_hint">Search...</string>
+
+    <!-- Categories -->
+    <string name="tea">Tea</string>
+    <string name="milk_tea">Milk Tea</string>
+    <string name="fruit_tea">Fruit Tea</string>
+    <string name="macchiato">Macchiato</string>
+    <string name="topping">Topping</string>
+    <string name="others">Others</string>
+
+    <!-- Search & Notification -->
+    <string name="history_search">Search History</string>
+    <string name="suggestions_for_you">Suggestions for you</string>
+    <string name="notifications">Notifications</string>
+    <string name="scan_options">Scan Options</string>
+    <string name="liquid_dish">Liquid Dish</string>
+
+    <!-- Starting -->
+    <string name="starting_subtitle">Easy cooking, convenient life</string>
+    <string name="start_now">Start Now</string>
+
+    <!-- Signup Strings -->
+    <string name="full_name">Full Name</string>
+    <string name="confirm_password">Confirm Password</string>
+</resources>

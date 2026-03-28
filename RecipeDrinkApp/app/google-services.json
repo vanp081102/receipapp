@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1070456149910",
+    "project_id": "sop-ddc42",
+    "storage_bucket": "sop-ddc42.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1070456149910:android:b3889f76091336feb62fb7",
+        "android_client_info": {
+          "package_name": "com.example.recipedrinkapp"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1070456149910-akqsklab0pgf6c06tf5e74fh82ijrokd.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.recipedrinkapp",
+            "certificate_hash": "1bc05e64b0feceba196fdce968702a683aecce52"
+          }
+        },
+        {
+          "client_id": "1070456149910-gc6d34v1q9l61tavu132uv6mlno5vaam.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCDgCzU0K-uAgsjw7zqH_wmS4lhvV9VvwA"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1070456149910-gc6d34v1q9l61tavu132uv6mlno5vaam.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
