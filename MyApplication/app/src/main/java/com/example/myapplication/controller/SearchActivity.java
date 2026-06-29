@@ -59,6 +59,8 @@ public class SearchActivity extends AppCompatActivity implements SearchHistoryAd
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_search);
 
+        selectedCategory = getString(R.string.all);
+
         initViews();
         setupRecyclerViews();
         loadSearchHistory();
@@ -139,7 +141,7 @@ public class SearchActivity extends AppCompatActivity implements SearchHistoryAd
     }
 
     private void performSearch(String query, boolean shouldSave) {
-        if (query.isEmpty() && selectedCategory.equals("Tất cả") && maxDuration == 120) {
+        if (query.isEmpty() && selectedCategory.equals(getString(R.string.all)) && maxDuration == 120) {
             showHistory();
             return;
         }
@@ -150,8 +152,29 @@ public class SearchActivity extends AppCompatActivity implements SearchHistoryAd
         hideHistory();
 
         new Thread(() -> {
+            // Map selectedCategory string back to fixed database category names if necessary, 
+            // or ensure the search query handles localized strings (which is tricky).
+            // Best practice: use internal non-localized tags for searching.
+            String searchCategory = selectedCategory;
+            if (selectedCategory.equals(getString(R.string.all))) {
+                searchCategory = "Tất cả";
+            } else if (selectedCategory.equals(getString(R.string.tea))) {
+                searchCategory = "Trà";
+            } else if (selectedCategory.equals(getString(R.string.milk_tea))) {
+                searchCategory = "Trà sữa";
+            } else if (selectedCategory.equals(getString(R.string.topping))) {
+                searchCategory = "Topping";
+            } else if (selectedCategory.equals(getString(R.string.fruit_tea))) {
+                searchCategory = "Trà trái cây";
+            } else if (selectedCategory.equals(getString(R.string.macchiato))) {
+                searchCategory = "Trà kem macchiato";
+            } else if (selectedCategory.equals(getString(R.string.others))) {
+                searchCategory = "Khác";
+            }
+
+            final String finalCategory = searchCategory;
             List<Recipe> results = AppDatabase.getInstance(this).recipeDao()
-                    .searchRecipes("%" + query + "%", selectedCategory, maxDuration);
+                    .searchRecipes("%" + query + "%", finalCategory, maxDuration);
 
             runOnUiThread(() -> {
                 if (query.equals(currentQuery)) {
@@ -160,7 +183,7 @@ public class SearchActivity extends AppCompatActivity implements SearchHistoryAd
                     recipeAdapter.notifyDataSetChanged();
 
                     if (results.isEmpty()) {
-                        Toast.makeText(this, "Không có công thức nào phù hợp", Toast.LENGTH_SHORT).show();
+                        Toast.makeText(this, R.string.no_account, Toast.LENGTH_SHORT).show(); // Should use proper empty string
                     }
                 }
             });

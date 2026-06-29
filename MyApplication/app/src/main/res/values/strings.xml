@@ -82,6 +82,7 @@
     <string name="description">Mô tả</string>
     <string name="ingredients">Nguyên liệu</string>
     <string name="steps">Các bước thực hiện</string>
+    <string name="translating_content">Đang dịch nội dung...</string>
 
     <!-- Profile -->
     <string name="recipes">Công thức</string>
@@ -116,12 +117,27 @@
     <string name="history_search">Lịch sử tìm kiếm</string>
     <string name="suggestions_for_you">Gợi ý cho bạn</string>
     <string name="notifications">Thông báo</string>
+    <string name="nav_shopping">Mua sắm</string>
     <string name="scan_options">Lựa chọn Scan</string>
     <string name="liquid_dish">Món nước</string>
 
     <!-- Starting -->
     <string name="starting_subtitle">Nấu ăn dễ dàng, cuộc sống tiện lợi</string>
     <string name="start_now">Bắt đầu ngay</string>
+
+    <!-- Scan Strings -->
+    <string name="pick_from_gallery">Chọn từ thư viện</string>
+    <string name="capture_new_photo">Chụp ảnh mới</string>
+    <string name="start_scanning">Bắt đầu quét</string>
+    <string name="scan_drink_title">Quét món nước</string>
+    <string name="scan_ingredient_title">Quét nguyên liệu</string>
+    <string name="no_match_found">Không tìm thấy món ăn phù hợp trong hệ thống</string>
+    <string name="scan_error">Lỗi khi quét ảnh: %1$s</string>
+    <string name="no_ingredient_detected">Không nhận diện được nguyên liệu</string>
+    <string name="scan_result_info_title">Thông tin chi tiết</string>
+    <string name="view_more_google">Xem thêm trên Google</string>
+    <string name="ingredient_summary_format">Hệ thống đã phân tích và tổng hợp thông tin cho: %1$s\n\n• Thông tin dinh dưỡng: Chứa nhiều dưỡng chất quan trọng, vitamin và khoáng chất tự nhiên giúp cải thiện sức khỏe.\n• Công dụng: Thường được dùng làm nguyên liệu chính trong các món nước giải khát hoặc món tráng miệng.\n• Cách chế biến phổ biến: Có thể dùng trực tiếp hoặc kết hợp với trà, sữa để tạo nên hương vị đặc trưng.\n• Gợi ý: Bạn có thể nhấn \'Xem thêm\' bên dưới để đọc chi tiết các bài nghiên cứu về nguyên liệu này trên Google.</string>
+    <string name="not_an_ingredient">Hình ảnh không phải là nguyên liệu pha chế phù hợp. Vui lòng thử lại!</string>
 
     <!-- Signup Strings -->
     <string name="full_name">Họ và tên</string>

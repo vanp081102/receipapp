@@ -18,9 +18,14 @@ import com.example.myapplication.model.AppDatabase;
 import com.example.myapplication.model.Recipe;
 import com.example.myapplication.model.TimeUtils;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeViewHolder> {
 
@@ -28,6 +33,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
     private List<Recipe> recipeList;
     private boolean isLikedTab = false;
     private DatabaseReference mDatabase;
+    private Map<String, ValueEventListener> listeners = new HashMap<>();
 
     public RecipeAdapter(Context context, List<Recipe> recipeList) {
         this.context = context;
@@ -62,48 +68,51 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
         }
 
         updateLikeIcon(holder.ivLike, recipe.isLiked);
+        holder.tvLikesCount.setText(String.valueOf(recipe.likesCount));
+        holder.tvCommentsCount.setText(String.valueOf(recipe.commentsCount));
 
-        holder.ivLike.setOnClickListener(v -> {
-            recipe.isLiked = !recipe.isLiked;
-            if (recipe.isLiked) {
-                recipe.likesCount++;
-            } else {
-                recipe.likesCount = Math.max(0, recipe.likesCount - 1);
-            }
-            updateLikeIcon(holder.ivLike, recipe.isLiked);
-            
-            new Thread(() -> {
-                AppDatabase.getInstance(context).recipeDao().update(recipe);
-                
-                if (recipe.firebaseId != null) {
-                    mDatabase.child("recipes").child(recipe.firebaseId).child("likesCount").setValue(recipe.likesCount);
-                    
-                    String encodedEmail = FirebaseAuth.getInstance().getCurrentUser().getEmail().replace(".", ",");
-                    DatabaseReference likeRef = mDatabase.child("recipe_likes").child(recipe.firebaseId).child(encodedEmail);
-                    if (recipe.isLiked) {
-                        likeRef.setValue(true);
-                    } else {
-                        likeRef.removeValue();
-                    }
-                }
-
-                if (isLikedTab && !recipe.isLiked) {
-                    if (context instanceof android.app.Activity) {
-                        ((android.app.Activity) context).runOnUiThread(() -> {
-                            recipeList.remove(position);
-                            notifyItemRemoved(position);
-                            notifyItemRangeChanged(position, recipeList.size());
-                        });
-                    }
-                }
-            }).start();
-        });
+        // Realtime update cho từng bài đăng
+        setupRealtimeUpdate(recipe, holder);
 
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(context, RecipeDetailActivity.class);
             intent.putExtra("recipe", recipe);
             context.startActivity(intent);
         });
+    }
+
+    private void setupRealtimeUpdate(Recipe recipe, RecipeViewHolder holder) {
+        if (recipe.firebaseId == null) return;
+
+        // Xóa listener cũ nếu có
+        if (listeners.containsKey(recipe.firebaseId)) {
+            mDatabase.child("recipes").child(recipe.firebaseId).removeEventListener(listeners.get(recipe.firebaseId));
+        }
+
+        ValueEventListener recipeListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                if (snapshot.exists()) {
+                    Recipe updated = snapshot.getValue(Recipe.class);
+                    if (updated != null) {
+                        recipe.likesCount = updated.likesCount;
+                        recipe.commentsCount = updated.commentsCount;
+                        
+                        holder.tvLikesCount.setText(String.valueOf(recipe.likesCount));
+                        holder.tvCommentsCount.setText(String.valueOf(recipe.commentsCount));
+                        
+                        // Cập nhật Database máy để đồng bộ
+                        new Thread(() -> AppDatabase.getInstance(context).recipeDao().update(recipe)).start();
+                    }
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        };
+
+        mDatabase.child("recipes").child(recipe.firebaseId).addValueEventListener(recipeListener);
+        listeners.put(recipe.firebaseId, recipeListener);
     }
 
     private void updateLikeIcon(ImageView imageView, boolean isLiked) {
@@ -118,7 +127,7 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
 
     public static class RecipeViewHolder extends RecyclerView.ViewHolder {
         ImageView ivThumb, ivLike;
-        TextView tvTitle, tvInfo;
+        TextView tvTitle, tvInfo, tvLikesCount, tvCommentsCount;
 
         public RecipeViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -126,6 +135,8 @@ public class RecipeAdapter extends RecyclerView.Adapter<RecipeAdapter.RecipeView
             ivLike = itemView.findViewById(R.id.ivLike);
             tvTitle = itemView.findViewById(R.id.tvRecipeTitle);
             tvInfo = itemView.findViewById(R.id.tvRecipeInfo);
+            tvLikesCount = itemView.findViewById(R.id.tvLikesCount);
+            tvCommentsCount = itemView.findViewById(R.id.tvCommentsCount);
         }
     }
 }

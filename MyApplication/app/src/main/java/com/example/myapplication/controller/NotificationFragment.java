@@ -4,6 +4,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.ImageView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
@@ -14,8 +15,10 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import com.example.myapplication.R;
 import com.example.myapplication.adapter.NotificationAdapter;
+import com.example.myapplication.model.AuthManager;
 import com.example.myapplication.model.Notification;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -29,7 +32,7 @@ public class NotificationFragment extends Fragment {
     private RecyclerView rvNotifications;
     private SwipeRefreshLayout swipeRefreshNotification;
     private NotificationAdapter adapter;
-    private List<Notification> notificationList = new ArrayList<>();
+    private final List<Notification> notificationList = new ArrayList<>();
     private DatabaseReference mDatabase;
     private String currentUserEmail;
 
@@ -44,19 +47,32 @@ public class NotificationFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         mDatabase = FirebaseDatabase.getInstance("https://sop-ddc42-default-rtdb.firebaseio.com").getReference();
-        currentUserEmail = FirebaseAuth.getInstance().getCurrentUser().getEmail();
+        
+        // Sử dụng AuthManager để lấy email một cách an toàn (hỗ trợ cả Firebase và Local Login)
+        currentUserEmail = AuthManager.getInstance(requireContext()).getCurrentUserEmail(requireContext());
 
         rvNotifications = view.findViewById(R.id.rvNotifications);
         swipeRefreshNotification = view.findViewById(R.id.swipeRefreshNotification);
         
-        rvNotifications.setLayoutManager(new LinearLayoutManager(getContext()));
-        adapter = new NotificationAdapter(notificationList);
-        rvNotifications.setAdapter(adapter);
+        ImageView ivBack = view.findViewById(R.id.ivBack);
+        if (ivBack != null) {
+            ivBack.setOnClickListener(v -> {
+                if (getActivity() != null) {
+                    getActivity().onBackPressed();
+                }
+            });
+        }
 
-        swipeRefreshNotification.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.primary_blue));
-        swipeRefreshNotification.setOnRefreshListener(() -> {
-            loadNotifications();
-        });
+        if (rvNotifications != null) {
+            rvNotifications.setLayoutManager(new LinearLayoutManager(getContext()));
+            adapter = new NotificationAdapter(notificationList);
+            rvNotifications.setAdapter(adapter);
+        }
+
+        if (swipeRefreshNotification != null) {
+            swipeRefreshNotification.setColorSchemeColors(ContextCompat.getColor(requireContext(), R.color.primary_blue));
+            swipeRefreshNotification.setOnRefreshListener(this::loadNotifications);
+        }
 
         loadNotifications();
     }
@@ -82,7 +98,9 @@ public class NotificationFragment extends Fragment {
                                 notificationList.add(0, notification);
                             }
                         }
-                        adapter.notifyDataSetChanged();
+                        if (adapter != null) {
+                            adapter.notifyDataSetChanged();
+                        }
                         if (swipeRefreshNotification != null) {
                             swipeRefreshNotification.setRefreshing(false);
                         }

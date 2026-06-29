@@ -12,7 +12,10 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.ValueEventListener;
+
+import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -21,8 +24,10 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Scanner;
+import java.util.Set;
 
 public class SyncManager {
     private static final String TAG = "SyncManager";
@@ -56,24 +61,43 @@ public class SyncManager {
         void onFailure(Exception e);
     }
 
+    public interface BulkSyncCallback {
+        void onFinished(int success, int fails);
+    }
+
+    public String encodeEmail(String email) {
+        if (email == null) return null;
+        return email.trim().toLowerCase().replace(".", ",");
+    }
+
     public void startSyncingRecipes() {
         mDatabase.child("recipes").addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 new Thread(() -> {
+                    Set<String> remoteIds = new HashSet<>();
                     for (DataSnapshot postSnapshot : snapshot.getChildren()) {
                         Recipe remoteRecipe = postSnapshot.getValue(Recipe.class);
                         if (remoteRecipe != null) {
-                            Recipe localRecipe = localDb.recipeDao().getRecipeByFirebaseId(remoteRecipe.firebaseId);
+                            String fId = postSnapshot.getKey();
+                            remoteRecipe.firebaseId = fId;
+                            
+                            remoteIds.add(fId);
+                            Recipe localRecipe = localDb.recipeDao().getRecipeByFirebaseId(fId);
                             if (localRecipe == null) {
                                 localDb.recipeDao().insert(remoteRecipe);
                             } else {
                                 remoteRecipe.id = localRecipe.id;
-                                // QUAN TRỌNG: Giữ lại trạng thái isLiked từ database local 
-                                // vì thông tin này mang tính cá nhân, không có trên node recipes chung
                                 remoteRecipe.isLiked = localRecipe.isLiked;
                                 localDb.recipeDao().update(remoteRecipe);
                             }
+                        }
+                    }
+
+                    List<Recipe> allLocal = localDb.recipeDao().getAllRecipes();
+                    for (Recipe local : allLocal) {
+                        if (local.firebaseId != null && !remoteIds.contains(local.firebaseId)) {
+                            localDb.recipeDao().delete(local);
                         }
                     }
                 }).start();
@@ -81,19 +105,46 @@ public class SyncManager {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                Log.e(TAG, "Lỗi đồng bộ: " + error.getMessage());
+                Log.e(TAG, "Lỗi đồng bộ recipes: " + error.getMessage());
             }
         });
 
-        // Đồng bộ thêm danh sách like của user hiện tại
-        FirebaseUser user = FirebaseAuth.getInstance().getCurrentUser();
-        if (user != null && user.getEmail() != null) {
-            startSyncingUserLikes(user.getEmail());
+        String email = AuthManager.getInstance(mContext).getCurrentUserEmail(mContext);
+        if (email != null) {
+            startSyncingUserLikes(email);
         }
     }
 
+    public void startSyncingProducts(OnProductsSyncedListener listener) {
+        mDatabase.child("products").addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                List<Product> products = new ArrayList<>();
+                for (DataSnapshot postSnapshot : snapshot.getChildren()) {
+                    Product product = postSnapshot.getValue(Product.class);
+                    if (product != null) {
+                        product.firebaseId = postSnapshot.getKey();
+                        products.add(product);
+                    }
+                }
+                if (listener != null) {
+                    listener.onSynced(products);
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e(TAG, "Lỗi đồng bộ products: " + error.getMessage());
+            }
+        });
+    }
+
+    public interface OnProductsSyncedListener {
+        void onSynced(List<Product> products);
+    }
+
     public void startSyncingUserLikes(String email) {
-        String encodedEmail = email.replace(".", ",");
+        String encodedEmail = encodeEmail(email);
         mDatabase.child("user_likes").child(encodedEmail).addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -130,15 +181,28 @@ public class SyncManager {
                     @Override
                     public void onSuccess(String updatedStepImages) {
                         recipe.stepImages = updatedStepImages;
-                        String key = mDatabase.child("recipes").push().getKey();
-                        if (key == null) {
-                            callback.onFailure(new Exception("Không thể tạo key"));
-                            return;
+                        
+                        if (recipe.firebaseId == null || recipe.firebaseId.isEmpty()) {
+                            String key = mDatabase.child("recipes").push().getKey();
+                            if (key == null) {
+                                callback.onFailure(new Exception("Không thể tạo key"));
+                                return;
+                            }
+                            recipe.firebaseId = key;
+                            mDatabase.child("recipes").child(key).setValue(recipe)
+                                    .addOnSuccessListener(aVoid -> {
+                                        syncAllUserStats(recipe.authorEmail);
+                                        callback.onSuccess(key);
+                                    })
+                                    .addOnFailureListener(callback::onFailure);
+                        } else {
+                            mDatabase.child("recipes").child(recipe.firebaseId).setValue(recipe)
+                                    .addOnSuccessListener(aVoid -> {
+                                        syncAllUserStats(recipe.authorEmail);
+                                        callback.onSuccess(recipe.firebaseId);
+                                    })
+                                    .addOnFailureListener(callback::onFailure);
                         }
-                        recipe.firebaseId = key;
-                        mDatabase.child("recipes").child(key).setValue(recipe)
-                                .addOnSuccessListener(aVoid -> callback.onSuccess(key))
-                                .addOnFailureListener(callback::onFailure);
                     }
                     @Override
                     public void onFailure(Exception e) { callback.onFailure(e); }
@@ -149,7 +213,229 @@ public class SyncManager {
         });
     }
 
-    private void uploadImage(String uriString, String folder, ImageUploadCallback callback) {
+    public void bulkUploadRecipes(List<Recipe> recipes, BulkSyncCallback callback) {
+        new Thread(() -> {
+            int total = recipes.size();
+            final int[] processedCount = {0};
+            final int[] successCount = {0};
+            final int[] failCount = {0};
+
+            if (total == 0) {
+                callback.onFinished(0, 0);
+                return;
+            }
+
+            for (Recipe recipe : recipes) {
+                if (recipe.authorEmail == null || recipe.authorEmail.isEmpty()) {
+                    recipe.authorEmail = "admin@admin.com";
+                }
+                if (recipe.timestamp == 0) {
+                    recipe.timestamp = System.currentTimeMillis();
+                }
+
+                uploadRecipe(recipe, new SyncCallback() {
+                    @Override
+                    public void onSuccess(String firebaseId) {
+                        synchronized (processedCount) {
+                            successCount[0]++;
+                            processedCount[0]++;
+                            if (processedCount[0] == total) {
+                                syncAllUserStats(recipes.get(0).authorEmail);
+                                callback.onFinished(successCount[0], failCount[0]);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Exception e) {
+                        synchronized (processedCount) {
+                            failCount[0]++;
+                            processedCount[0]++;
+                            if (processedCount[0] == total) {
+                                syncAllUserStats(recipes.get(0).authorEmail);
+                                callback.onFinished(successCount[0], failCount[0]);
+                            }
+                        }
+                    }
+                });
+
+                try { Thread.sleep(300); } catch (InterruptedException ignored) {}
+            }
+        }).start();
+    }
+
+    public void uploadProduct(Product product, SyncCallback callback) {
+        uploadImage(product.imagePath, "products", new ImageUploadCallback() {
+            @Override
+            public void onSuccess(String imageUrl) {
+                product.imagePath = imageUrl;
+                String finalKey = product.firebaseId;
+                if (finalKey == null || finalKey.isEmpty()) {
+                    finalKey = mDatabase.child("products").push().getKey();
+                }
+                if (finalKey == null) {
+                    callback.onFailure(new Exception("Không thể tạo key cho sản phẩm"));
+                    return;
+                }
+                product.firebaseId = finalKey;
+                final String firebaseIdToReturn = finalKey;
+                mDatabase.child("products").child(finalKey).setValue(product)
+                        .addOnSuccessListener(aVoid -> callback.onSuccess(firebaseIdToReturn))
+                        .addOnFailureListener(callback::onFailure);
+            }
+
+            @Override
+            public void onFailure(Exception e) {
+                callback.onFailure(e);
+            }
+        });
+    }
+
+    public void bulkUploadProducts(List<Product> products, BulkSyncCallback callback) {
+        new Thread(() -> {
+            int total = products.size();
+            final int[] processedCount = {0};
+            final int[] successCount = {0};
+            final int[] failCount = {0};
+
+            if (total == 0) {
+                callback.onFinished(0, 0);
+                return;
+            }
+
+            for (Product product : products) {
+                uploadProduct(product, new SyncCallback() {
+                    @Override
+                    public void onSuccess(String firebaseId) {
+                        synchronized (processedCount) {
+                            successCount[0]++;
+                            processedCount[0]++;
+                            if (processedCount[0] == total) {
+                                callback.onFinished(successCount[0], failCount[0]);
+                            }
+                        }
+                    }
+
+                    @Override
+                    public void onFailure(Exception e) {
+                        synchronized (processedCount) {
+                            failCount[0]++;
+                            processedCount[0]++;
+                            if (processedCount[0] == total) {
+                                callback.onFinished(successCount[0], failCount[0]);
+                            }
+                        }
+                    }
+                });
+                try { Thread.sleep(200); } catch (InterruptedException ignored) {}
+            }
+        }).start();
+    }
+
+    public void followUser(String currentUserEmail, String targetAuthorEmail) {
+        if (currentUserEmail == null || targetAuthorEmail == null) return;
+        String currentEncoded = encodeEmail(currentUserEmail);
+        String targetEncoded = encodeEmail(targetAuthorEmail);
+
+        mDatabase.child("follows").child(currentEncoded).child("following").child(targetEncoded).setValue(true);
+        mDatabase.child("follows").child(targetEncoded).child("followers").child(currentEncoded).setValue(true)
+                .addOnSuccessListener(aVoid -> {
+                    syncAllUserStats(currentUserEmail);
+                    syncAllUserStats(targetAuthorEmail);
+                });
+    }
+
+    public void unfollowUser(String currentUserEmail, String targetAuthorEmail) {
+        if (currentUserEmail == null || targetAuthorEmail == null) return;
+        String currentEncoded = encodeEmail(currentUserEmail);
+        String targetEncoded = encodeEmail(targetAuthorEmail);
+
+        mDatabase.child("follows").child(currentEncoded).child("following").child(targetEncoded).removeValue();
+        mDatabase.child("follows").child(targetEncoded).child("followers").child(currentEncoded).removeValue()
+                .addOnSuccessListener(aVoid -> {
+                    syncAllUserStats(currentUserEmail);
+                    syncAllUserStats(targetAuthorEmail);
+                });
+    }
+
+    public void syncAllUserStats(String email) {
+        if (email == null) return;
+        recalculateRecipeCount(email);
+        recalculateFollowStats(email);
+    }
+
+    public void recalculateRecipeCount(String email) {
+        if (email == null) return;
+        mDatabase.child("recipes").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                int count = 0;
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    Recipe r = ds.getValue(Recipe.class);
+                    if (r != null && r.authorEmail != null && email.equalsIgnoreCase(r.authorEmail.trim())) {
+                        count++;
+                    }
+                }
+                String encodedEmail = encodeEmail(email);
+                mDatabase.child("users").child(encodedEmail).child("recipesCount").setValue(count);
+                updateLocalUserStats(email, "recipesCount", count);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+    }
+
+    public void recalculateFollowStats(String email) {
+        if (email == null) return;
+        String encodedEmail = encodeEmail(email);
+        
+        mDatabase.child("follows").child(encodedEmail).child("followers").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                int count = (int) snapshot.getChildrenCount();
+                mDatabase.child("users").child(encodedEmail).child("followersCount").setValue(count);
+                updateLocalUserStats(email, "followersCount", count);
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+
+        mDatabase.child("follows").child(encodedEmail).child("following").addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                int count = (int) snapshot.getChildrenCount();
+                mDatabase.child("users").child(encodedEmail).child("followingCount").setValue(count);
+                updateLocalUserStats(email, "followingCount", count);
+            }
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+    }
+
+    private void updateLocalUserStats(String email, String field, int value) {
+        new Thread(() -> {
+            User user = localDb.userDao().getUserByEmail(email);
+            if (user != null) {
+                boolean changed = false;
+                if (field.equals("followersCount") && user.followersCount != value) {
+                    user.followersCount = value;
+                    changed = true;
+                } else if (field.equals("followingCount") && user.followingCount != value) {
+                    user.followingCount = value;
+                    changed = true;
+                } else if (field.equals("recipesCount") && user.recipesCount != value) {
+                    user.recipesCount = value;
+                    changed = true;
+                }
+                if (changed) {
+                    localDb.userDao().update(user);
+                }
+            }
+        }).start();
+    }
+
+    public void uploadImage(String uriString, String folder, ImageUploadCallback callback) {
         if (uriString == null || uriString.isEmpty() || uriString.startsWith("http") || uriString.equals("null")) {
             callback.onSuccess(uriString);
             return;
@@ -183,7 +469,7 @@ public class SyncManager {
                     Scanner s = new Scanner(conn.getInputStream()).useDelimiter("\\A");
                     String response = s.hasNext() ? s.next() : "";
                     
-                    org.json.JSONObject json = new org.json.JSONObject(response);
+                    JSONObject json = new JSONObject(response);
                     String imageUrl = json.getJSONObject("data").getString("url");
                     callback.onSuccess(imageUrl);
                 } else {
@@ -258,6 +544,6 @@ public class SyncManager {
         return sb.toString();
     }
 
-    private interface ImageUploadCallback { void onSuccess(String downloadUrl); void onFailure(Exception e); }
+    public interface ImageUploadCallback { void onSuccess(String downloadUrl); void onFailure(Exception e); }
     private interface StepImagesUploadCallback { void onSuccess(String updatedStepImages); void onFailure(Exception e); }
 }

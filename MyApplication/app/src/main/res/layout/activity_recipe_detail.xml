@@ -38,6 +38,7 @@
     </com.google.android.material.appbar.AppBarLayout>
 
     <androidx.core.widget.NestedScrollView
+        android:id="@+id/nestedScrollView"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="-40dp"
@@ -50,12 +51,30 @@
             android:orientation="vertical"
             android:padding="24dp">
 
-            <View
-                android:layout_width="40dp"
-                android:layout_height="5dp"
-                android:layout_gravity="center_horizontal"
-                android:layout_marginBottom="24dp"
-                android:background="#D0DBEA" />
+            <RelativeLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content">
+
+                <View
+                    android:id="@+id/vHandle"
+                    android:layout_width="40dp"
+                    android:layout_height="5dp"
+                    android:layout_centerHorizontal="true"
+                    android:layout_marginBottom="24dp"
+                    android:background="#D0DBEA" />
+
+                <ImageView
+                    android:id="@+id/ivTranslate"
+                    android:layout_width="32dp"
+                    android:layout_height="32dp"
+                    android:layout_alignParentEnd="true"
+                    android:layout_marginEnd="0dp"
+                    android:padding="4dp"
+                    android:src="@drawable/ic_translate"
+                    android:background="@drawable/ic_translate"
+                    android:backgroundTint="#F4F5F7"
+                    app:tint="@color/accent_green" />
+            </RelativeLayout>
 
             <TextView
                 android:id="@+id/tvTitle"
@@ -76,6 +95,7 @@
                 android:textSize="15sp" />
 
             <RelativeLayout
+                android:id="@+id/layoutAuthorSection"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp">
@@ -87,6 +107,7 @@
                     android:src="@drawable/ic_profile" />
 
                 <LinearLayout
+                    android:id="@+id/layoutAuthorInfo"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_centerVertical="true"
@@ -114,6 +135,7 @@
                 </LinearLayout>
 
                 <LinearLayout
+                    android:id="@+id/layoutLikes"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_alignParentEnd="true"
@@ -214,6 +236,76 @@
                 android:orientation="vertical">
                 <!-- Steps items will be added here -->
             </LinearLayout>
+
+            <!-- Comment Section -->
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="24dp"
+                android:background="#F4F5F7" />
+
+            <TextView
+                android:id="@+id/tvCommentTitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:text="Bình luận"
+                android:textColor="@color/primary_text"
+                android:textSize="17sp"
+                android:textStyle="bold" />
+
+            <androidx.recyclerview.widget.RecyclerView
+                android:id="@+id/rvComments"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:nestedScrollingEnabled="false"
+                tools:listitem="@layout/item_comment" />
+
+            <!-- Add Comment Input -->
+            <LinearLayout
+                android:id="@+id/llAddComment"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:background="@drawable/bg_search_input"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:paddingHorizontal="12dp"
+                android:paddingVertical="8dp">
+
+                <EditText
+                    android:id="@+id/etComment"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:background="@null"
+                    android:hint="Viết bình luận..."
+                    android:maxLines="4"
+                    android:textSize="14sp" />
+
+                <ImageView
+                    android:id="@+id/ivSendComment"
+                    android:layout_width="24dp"
+                    android:layout_height="24dp"
+                    android:layout_marginStart="8dp"
+                    android:src="@drawable/ic_send"
+                    app:tint="@color/accent_green" />
+            </LinearLayout>
+
+            <TextView
+                android:id="@+id/tvReplyTarget"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:text="Đang trả lời..."
+                android:textColor="@color/accent_green"
+                android:textSize="12sp"
+                android:visibility="gone" />
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="80dp" />
 
         </LinearLayout>
     </androidx.core.widget.NestedScrollView>

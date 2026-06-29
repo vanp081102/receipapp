@@ -6,7 +6,6 @@ import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
 import android.util.Patterns;
-import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -19,7 +18,6 @@ import androidx.core.content.ContextCompat;
 
 import com.example.myapplication.R;
 import com.example.myapplication.model.AuthManager;
-import com.example.myapplication.model.EmailSender;
 import com.google.android.gms.auth.api.signin.GoogleSignIn;
 import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
 import com.google.android.gms.auth.api.signin.GoogleSignInClient;
@@ -69,7 +67,7 @@ public class SignupActivity extends AppCompatActivity {
 
         authManager = AuthManager.getInstance(this);
         progressDialog = new ProgressDialog(this);
-        progressDialog.setMessage("Đang gửi mã OTP...");
+        progressDialog.setMessage("Đang kiểm tra thông tin...");
         progressDialog.setCancelable(false);
 
         initGoogleSignIn();
@@ -134,11 +132,17 @@ public class SignupActivity extends AppCompatActivity {
             new Thread(() -> {
                 boolean exists = authManager.isUserExists(email);
                 runOnUiThread(() -> {
+                    progressDialog.dismiss();
                     if (exists) {
-                        progressDialog.dismiss();
                         Toast.makeText(this, "Email này đã được đăng ký!", Toast.LENGTH_SHORT).show();
                     } else {
-                        sendOTP(fullName, email, password);
+                        // Chuyển sang màn hình xác minh ngay lập tức
+                        Intent intent = new Intent(SignupActivity.this, VerificationActivity.class);
+                        intent.putExtra("full_name", fullName);
+                        intent.putExtra("email", email);
+                        intent.putExtra("password", password);
+                        intent.putExtra("flow", "signup");
+                        startActivity(intent);
                     }
                 });
             }).start();
@@ -152,32 +156,6 @@ public class SignupActivity extends AppCompatActivity {
                 }
             });
         }
-    }
-
-    private void sendOTP(String fullName, String email, String password) {
-        authManager.sendEmailOTP(email, new EmailSender.EmailCallback() {
-            @Override
-            public void onSuccess() {
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    Toast.makeText(SignupActivity.this, "Mã OTP đã được gửi đến email của bạn", Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(SignupActivity.this, VerificationActivity.class);
-                    intent.putExtra("full_name", fullName);
-                    intent.putExtra("email", email);
-                    intent.putExtra("password", password);
-                    intent.putExtra("flow", "signup");
-                    startActivity(intent);
-                });
-            }
-
-            @Override
-            public void onFailure(String error) {
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    Toast.makeText(SignupActivity.this, "Lỗi gửi OTP: " + error, Toast.LENGTH_LONG).show();
-                });
-            }
-        });
     }
 
     private void validateForm() {
@@ -236,7 +214,7 @@ public class SignupActivity extends AppCompatActivity {
 
     private void updateRequirementUI(ImageView iv, TextView tv, boolean isValid) {
         if (iv == null || tv == null) return;
-        int color = isValid ? ContextCompat.getColor(this, R.color.accent_green) 
+        int color = isValid ? ContextCompat.getColor(this, R.color.success_green)
                            : ContextCompat.getColor(this, R.color.secondary_text);
         iv.setColorFilter(color);
         tv.setTextColor(color);

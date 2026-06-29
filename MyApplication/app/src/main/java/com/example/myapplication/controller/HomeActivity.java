@@ -46,6 +46,22 @@ public class HomeActivity extends AppCompatActivity {
         setupNavigation();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        // Cập nhật lại icon được chọn khi quay lại từ Activity khác (như SearchProductActivity)
+        updateBottomNavSelection();
+    }
+
+    private void updateBottomNavSelection() {
+        Fragment currentFragment = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (currentFragment instanceof HomeFragment) {
+            bottomNav.getMenu().findItem(R.id.nav_home).setChecked(true);
+        } else if (currentFragment instanceof ProfileFragment) {
+            bottomNav.getMenu().findItem(R.id.nav_profile).setChecked(true);
+        }
+    }
+
     private void applyLocale() {
         SharedPreferences prefs = getSharedPreferences("Settings", Context.MODE_PRIVATE);
         String language = prefs.getString("My_Lang", "vi");
@@ -84,8 +100,8 @@ public class HomeActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_upload) {
                 startActivity(new Intent(this, UploadActivity.class));
                 return false;
-            } else if (itemId == R.id.nav_notification) {
-                replaceFragment(new NotificationFragment(), false);
+            } else if (itemId == R.id.nav_shopping) {
+                startActivity(new Intent(this, SearchProductActivity.class));
                 return true;
             } else if (itemId == R.id.nav_profile) {
                 replaceFragment(new ProfileFragment(), false);
@@ -110,12 +126,16 @@ public class HomeActivity extends AppCompatActivity {
 
         cvFood.setOnClickListener(v -> {
             bottomSheetDialog.dismiss();
-            Toast.makeText(this, "Chức năng Quét món ăn đang được phát triển", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(this, ScanActivity.class);
+            intent.putExtra("scan_mode", "food");
+            startActivity(intent);
         });
 
         cvIngredient.setOnClickListener(v -> {
             bottomSheetDialog.dismiss();
-            Toast.makeText(this, "Chức năng Quét nguyên liệu đang được phát triển", Toast.LENGTH_SHORT).show();
+            Intent intent = new Intent(this, ScanActivity.class);
+            intent.putExtra("scan_mode", "ingredient");
+            startActivity(intent);
         });
 
         bottomSheetDialog.show();

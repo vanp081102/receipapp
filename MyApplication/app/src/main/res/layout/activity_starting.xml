@@ -50,7 +50,7 @@
         android:layout_marginHorizontal="60dp"
         android:layout_marginBottom="60dp"
         android:gravity="center"
-        android:text="Nấu ăn dễ dàng, cuộc sống tiện lợi"
+        android:text="Pha Chế dễ dàng, cuộc sống tiện lợi"
         android:textColor="@color/secondary_text"
         android:textSize="17sp"
         app:layout_constraintBottom_toTopOf="@+id/btnGetStarted"

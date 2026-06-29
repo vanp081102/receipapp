@@ -2,10 +2,11 @@ package com.example.myapplication.model;
 
 import androidx.room.Entity;
 import androidx.room.Ignore;
+import androidx.room.Index;
 import androidx.room.PrimaryKey;
 import java.io.Serializable;
 
-@Entity(tableName = "recipes")
+@Entity(tableName = "recipes", indices = {@Index(value = {"firebaseId"}, unique = true)})
 public class Recipe implements Serializable {
     @PrimaryKey(autoGenerate = true)
     public int id;
@@ -20,6 +21,7 @@ public class Recipe implements Serializable {
     public String steps; 
     public String stepImages; 
     public int likesCount;
+    public int commentsCount; // Added for comment synchronization
     public boolean isLiked;
     public long timestamp;
 

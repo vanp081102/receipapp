@@ -1,0 +1,359 @@
+[
+  {
+    "name": "Trà Olong Bảo Tràng (500g)",
+    "description": "Trà Olong cao cấp, hương vị thanh tao, quy cách 500g/bao.",
+    "category": "Trà",
+    "price": 160050,
+    "imagePath": "https://i.ibb.co/Y7YyxYV/tra-olong-bao-trang.jpg"
+  },
+  {
+    "name": "Trà Olong Phẩm Vị (500g)",
+    "description": "Dòng trà Olong tinh tuyển, hương thơm bền lâu.",
+    "category": "Trà",
+    "price": 182250,
+    "imagePath": "https://i.ibb.co/mSWRvCr/tra-olong.jpg"
+  },
+  {
+    "name": "Trà Olong Vải Thiều (500g)",
+    "description": "Sự kết hợp độc đáo giữa trà Olong và hương vải thiều.",
+    "category": "Trà",
+    "price": 182250,
+    "imagePath": "https://i.ibb.co/SfXKm0Y/tra-olong-vai.jpg"
+  },
+  {
+    "name": "Trà Olong Nướng Than Hồng (500g)",
+    "description": "Trà Olong nướng than hồng đậm đà, hương khói nhẹ.",
+    "category": "Trà",
+    "price": 155050,
+    "imagePath": "https://i.ibb.co/ZzhYVvQ/tra-olong-nuong.jpg"
+  },
+  {
+    "name": "Trà Olong Đơn Mùa (500g)",
+    "description": "Trà Olong thu hoạch theo mùa, giữ trọn hương vị tự nhiên.",
+    "category": "Trà",
+    "price": 182250,
+    "imagePath": "https://i.ibb.co/vHDYVvQ/tra-olong-don-mua.jpg"
+  },
+  {
+    "name": "Trà Tứ Quý Xuân (500g)",
+    "description": "Dòng trà Tứ Quý Xuân cao cấp, nước trà xanh vàng, hương thơm ngát.",
+    "category": "Trà",
+    "price": 160050,
+    "imagePath": "https://i.ibb.co/VvzYVvQ/tra-tu-quy-xuan.jpg"
+  },
+  {
+    "name": "Trà Thiết Quan Âm (500g)",
+    "description": "Trà Thiết Quan Âm thượng hạng, mùi thơm hoa lan đặc trưng.",
+    "category": "Trà",
+    "price": 248650,
+    "imagePath": "https://i.ibb.co/ZhcYVmV/thiet-quan-am.jpg"
+  },
+  {
+    "name": "Trà Xanh Hoa Nhài (500g)",
+    "description": "Trà xanh ướp hương hoa nhài tinh khiết, nước trà trong xanh.",
+    "category": "Trà",
+    "price": 174950,
+    "imagePath": "https://i.ibb.co/Y7YyxYV/tra-xanh-nhai.jpg"
+  },
+  {
+    "name": "Hồng Trà (500g)",
+    "description": "Hồng trà đậm vị, chuyên dụng cho pha chế trà sữa truyền thống.",
+    "category": "Trà",
+    "price": 182250,
+    "imagePath": "https://i.ibb.co/mSWRvCr/hong-tra.jpg"
+  },
+  {
+    "name": "Trà Olong Đại Hồng Bào (500g)",
+    "description": "Trà Olong Đại Hồng Bào trứ danh, hương vị nồng nàn.",
+    "category": "Trà",
+    "price": 160050,
+    "imagePath": "https://i.ibb.co/SfXKm0Y/dai-hong-bao.jpg"
+  },
+  {
+    "name": "Tứ Quý Xuân - VN EASY (500g)",
+    "description": "Dòng trà VN EASY tiện lợi, hương vị Tứ Quý Xuân đặc trưng.",
+    "category": "Trà",
+    "price": 125760,
+    "imagePath": "https://i.ibb.co/ZzhYVvQ/tu-quy-xuan.jpg"
+  },
+  {
+    "name": "Hồng Trà Cổ Nam - VN EASY (500g)",
+    "description": "Hương vị hồng trà truyền thống, đậm đà.",
+    "category": "Trà",
+    "price": 114240,
+    "imagePath": "https://i.ibb.co/vHDYVvQ/hong-tra-co-nam.jpg"
+  },
+  {
+    "name": "Ô Long Hoàng Kim Koi - VN EASY (500g)",
+    "description": "Trà Ô Long chất lượng cao, hậu vị ngọt.",
+    "category": "Trà",
+    "price": 110400,
+    "imagePath": "https://i.ibb.co/VvzYVvQ/olong-koi.jpg"
+  },
+  {
+    "name": "Hồng Trà Easy Set Up - VN EASY (500g)",
+    "description": "Hồng trà pha chế nhanh, chuẩn vị cho các quán.",
+    "category": "Trà",
+    "price": 92160,
+    "imagePath": "https://i.ibb.co/ZhcYVmV/hong-tra-easy.jpg"
+  },
+  {
+    "name": "Trà Xanh Hoa Nhài Thơm C2-20 - VN EASY (500g)",
+    "description": "Trà xanh nhài dòng VN EASY, hương thơm nồng nàn.",
+    "category": "Trà",
+    "price": 95360,
+    "imagePath": "https://i.ibb.co/Y7YyxYV/nhai-c2.jpg"
+  },
+  {
+    "name": "Trà Olong Nướng Than Hồng Số 5,7,9 - VN EASY (500g)",
+    "description": "Dòng Olong nướng đặc biệt, quy cách đóng bao 500g.",
+    "category": "Trà",
+    "price": 151680,
+    "imagePath": "https://i.ibb.co/mSWRvCr/olong-nuong-easy.jpg"
+  },
+  {
+    "name": "Ô Long Hòa Sơn Trà - VN EASY (500g)",
+    "description": "Trà Ô Long vùng Hòa Sơn, hương vị núi rừng.",
+    "category": "Trà",
+    "price": 108320,
+    "imagePath": "https://i.ibb.co/SfXKm0Y/hoa-son-tra.jpg"
+  },
+  {
+    "name": "Trà Đá Tước (Mẫu 1, 2) - VN EASY (500g)",
+    "description": "Dòng trà chuyên dụng làm trà đá chất lượng cao.",
+    "category": "Trà",
+    "price": 95360,
+    "imagePath": "https://i.ibb.co/ZzhYVvQ/tra-da-tuoc.jpg"
+  },
+  {
+    "name": "Trà Ô Long Hòa Diệp - VN EASY (500g)",
+    "description": "Trà Ô Long lá to, hậu vị ngọt đậm.",
+    "category": "Trà",
+    "price": 107220,
+    "imagePath": "https://i.ibb.co/vHDYVvQ/hoa-diep.jpg"
+  },
+  {
+    "name": "Mứt Chanh Dây Có Hạt (1.2kg)",
+    "description": "Mứt chanh dây tươi, còn nguyên hạt, vị chua ngọt tự nhiên.",
+    "category": "Mứt",
+    "price": 173880,
+    "imagePath": "https://i.ibb.co/VvzYVvQ/mut-chanh-day.jpg"
+  },
+  {
+    "name": "Mứt Đào (1.2kg)",
+    "description": "Mứt đào chứa xác đào giòn, hương đào nồng nàn.",
+    "category": "Mứt",
+    "price": 173880,
+    "imagePath": "https://i.ibb.co/ZhcYVmV/mut-dao.jpg"
+  },
+  {
+    "name": "Mứt Vải (1.2kg)",
+    "description": "Mứt vải thơm ngọt, chứa nhiều xác vải tươi.",
+    "category": "Mứt",
+    "price": 173880,
+    "imagePath": "https://i.ibb.co/Y7YyxYV/mut-vai.jpg"
+  },
+  {
+    "name": "Sốt Đào Bác Nhi (1.2kg)",
+    "description": "Sốt đào đậm đặc, có xác trái cây, chuyên cho trà trái cây cao cấp.",
+    "category": "Sốt",
+    "price": 163456,
+    "imagePath": "https://i.ibb.co/mSWRvCr/sot-dao.jpg"
+  },
+  {
+    "name": "Sốt Lựu Đỏ Bác Nhi (1.2kg)",
+    "description": "Sốt lựu đỏ rực rỡ, vị chua thanh, có xác trái cây.",
+    "category": "Sốt",
+    "price": 163456,
+    "imagePath": "https://i.ibb.co/SfXKm0Y/sot-luu.jpg"
+  },
+  {
+    "name": "Sốt Mận Chua Bác Nhi (1.2kg)",
+    "description": "Sốt mận chua thanh, kích thích vị giác.",
+    "category": "Sốt",
+    "price": 128930,
+    "imagePath": "https://i.ibb.co/ZzhYVvQ/sot-man.jpg"
+  },
+  {
+    "name": "Hạt Nổ Củ Năng (1kg)",
+    "description": "Topping hạt nổ vị củ năng giòn sần sật, tạo cảm giác thú vị.",
+    "category": "Topping",
+    "price": 76650,
+    "imagePath": "https://i.ibb.co/vHDYVvQ/hat-no-cu-nang.jpg"
+  },
+  {
+    "name": "Hạt Nổ Củ Năng Đóng Lon (1kg)",
+    "description": "Hạt nổ củ năng đóng lon tiện lợi, dễ bảo quản.",
+    "category": "Topping",
+    "price": 83160,
+    "imagePath": "https://i.ibb.co/VvzYVvQ/hat-no-lon.jpg"
+  },
+  {
+    "name": "Hạt Nổ Yến Mạch (1kg)",
+    "description": "Topping hạt nổ vị yến mạch thơm bùi.",
+    "category": "Topping",
+    "price": 76650,
+    "imagePath": "https://i.ibb.co/ZhcYVmV/hat-no-yen-mach.jpg"
+  },
+  {
+    "name": "Thạch Dừa 0.5*0.5 (1.5kg)",
+    "description": "Thạch dừa cắt nhỏ, giòn dai, thấm vị.",
+    "category": "Topping",
+    "price": 66055,
+    "imagePath": "https://i.ibb.co/Y7YyxYV/thach-dua.jpg"
+  },
+  {
+    "name": "Khoai Môn Đóng Lon (1kg)",
+    "description": "Khoai môn nguyên miếng, bùi béo, dùng cho trà sữa.",
+    "category": "Topping",
+    "price": 37440,
+    "imagePath": "https://i.ibb.co/mSWRvCr/khoai-mon-lon.jpg"
+  },
+  {
+    "name": "Đậu Đỏ Đóng Lon (1kg)",
+    "description": "Đậu đỏ ninh nhừ, ngọt thanh, hạt đều.",
+    "category": "Topping",
+    "price": 61360,
+    "imagePath": "https://i.ibb.co/SfXKm0Y/dau-do-lon.jpg"
+  },
+  {
+    "name": "Bưởi Đỏ Đóng Lon (850g)",
+    "description": "Tép bưởi đỏ tươi ngon, giữ nguyên tép.",
+    "category": "Topping",
+    "price": 96000,
+    "imagePath": "https://i.ibb.co/ZzhYVvQ/buoi-do-lon.jpg"
+  },
+  {
+    "name": "Nho Đóng Lon (850g)",
+    "description": "Nho nguyên quả, giòn ngọt, dùng trang trí đồ uống.",
+    "category": "Topping",
+    "price": 115200,
+    "imagePath": "https://i.ibb.co/vHDYVvQ/nho-lon.jpg"
+  },
+  {
+    "name": "Syrup Dâu (750ml)",
+    "description": "Syrup dâu tây đỏ mọng, hương thơm quyến rũ.",
+    "category": "Syrup",
+    "price": 95760,
+    "imagePath": "https://i.ibb.co/VvzYVvQ/syrup-dau.jpg"
+  },
+  {
+    "name": "Syrup Dừa Lưới (750ml)",
+    "description": "Hương vị dừa tươi đặc trưng, ngọt ngào.",
+    "category": "Syrup",
+    "price": 95760,
+    "imagePath": "https://i.ibb.co/ZhcYVmV/syrup-dua-luoi.jpg"
+  },
+  {
+    "name": "Syrup Đào Hồng (750ml)",
+    "description": "Syrup đào hồng Lucky VN Star, màu sắc đẹp, hương vị ngọt ngào.",
+    "category": "Syrup",
+    "price": 95760,
+    "imagePath": "https://i.ibb.co/Y7YyxYV/syrup-dao-hong.jpg"
+  },
+  {
+    "name": "Syrup Chanh Dây (750ml)",
+    "description": "Vị chua thanh của chanh dây, kích thích vị giác.",
+    "category": "Syrup",
+    "price": 95760,
+    "imagePath": "https://i.ibb.co/mSWRvCr/syrup-chanh-day.jpg"
+  },
+  {
+    "name": "Syrup Dừa (750ml)",
+    "description": "Hương syrup dừa nồng nàn, chuyên cho các món đá xay.",
+    "category": "Syrup",
+    "price": 95760,
+    "imagePath": "https://i.ibb.co/SfXKm0Y/syrup-dua.jpg"
+  },
+  {
+    "name": "Syrup Xoài (750ml)",
+    "description": "Syrup xoài chín thơm lừng, vị ngọt đậm đà.",
+    "category": "Syrup",
+    "price": 95760,
+    "imagePath": "https://i.ibb.co/ZzhYVvQ/syrup-xoai.jpg"
+  },
+  {
+    "name": "Đường Đen Lucky VN Star (2.5kg)",
+    "description": "Đường đen dạng bình, chuyên dùng cho trà sữa trân châu đường đen.",
+    "category": "Khác",
+    "price": 215328,
+    "imagePath": "https://i.ibb.co/vHDYVvQ/duong-den-lucky.jpg"
+  },
+  {
+    "name": "Đường Mía (6kg)",
+    "description": "Đường mía nguyên chất dạng lỏng, tiện lợi.",
+    "category": "Khác",
+    "price": 218880,
+    "imagePath": "https://i.ibb.co/VvzYVvQ/duong-mia.jpg"
+  },
+  {
+    "name": "Đường Hoa Quả F55 (25kg)",
+    "description": "Đường hoa quả dạng can lớn, độ ngọt cao, ổn định.",
+    "category": "Khác",
+    "price": 582660,
+    "imagePath": "https://i.ibb.co/ZhcYVmV/duong-f55.jpg"
+  },
+  {
+    "name": "Sốt Socola Lucky (650g)",
+    "description": "Sốt socola đậm đặc trang trí và pha chế.",
+    "category": "Sốt",
+    "price": 88550,
+    "imagePath": "https://i.ibb.co/Y7YyxYV/sot-socola.jpg"
+  },
+  {
+    "name": "Bột Macchiato Phô Mai (1kg)",
+    "description": "Bột làm lớp váng sữa phô mai béo ngậy, đậm đà.",
+    "category": "Bột sữa",
+    "price": 215328,
+    "imagePath": "https://i.ibb.co/mSWRvCr/bot-macchiato.jpg"
+  },
+  {
+    "name": "Bột Thủy Tinh (1kg)",
+    "description": "Bột pha chế tạo độ sánh mịn và hương vị đặc trưng.",
+    "category": "Bột sữa",
+    "price": 113400,
+    "imagePath": "https://i.ibb.co/SfXKm0Y/bot-thuy-tinh.jpg"
+  },
+  {
+    "name": "Bột Thạch Tiên Thảo (1kg)",
+    "description": "Bột làm thạch tiên thảo (sương sáo) nhanh chóng, chuẩn vị.",
+    "category": "Bột sữa",
+    "price": 233400,
+    "imagePath": "https://i.ibb.co/ZzhYVvQ/bot-thach-tien-thao.jpg"
+  },
+  {
+    "name": "Bột Bánh Brulee (1kg)",
+    "description": "Bột làm kem trứng cháy Brulee béo ngậy.",
+    "category": "Bột sữa",
+    "price": 204120,
+    "imagePath": "https://i.ibb.co/vHDYVvQ/bot-brulee.jpg"
+  },
+  {
+    "name": "Bột Aiyu (1kg)",
+    "description": "Bột pha chế thạch Aiyu hương chanh.",
+    "category": "Bột sữa",
+    "price": 153460,
+    "imagePath": "https://i.ibb.co/VvzYVvQ/bot-aiyu.jpg"
+  },
+  {
+    "name": "Bột Sữa Tuyết (1kg)",
+    "description": "Bột sữa tạo độ béo ngậy cho các món đá xay và trà sữa.",
+    "category": "Bột sữa",
+    "price": 138850,
+    "imagePath": "https://i.ibb.co/ZhcYVmV/bot-sua-tuyet.jpg"
+  },
+  {
+    "name": "Bột Sữa Lucky (LST-C35) (1kg)",
+    "description": "Bột sữa chuyên dụng Lucky C35 tạo độ ngậy cao.",
+    "category": "Bột sữa",
+    "price": 107520,
+    "imagePath": "https://i.ibb.co/Y7YyxYV/bot-sua-lucky.jpg"
+  },
+  {
+    "name": "Sữa Kem Thực Vật (1L)",
+    "description": "Sữa kem chuyên dùng cho pha chế, tạo độ béo mịn.",
+    "category": "Khác",
+    "price": 95525,
+    "imagePath": "https://i.ibb.co/mSWRvCr/sua-kem-thuc-vat.jpg"
+  }
+]

@@ -3,7 +3,6 @@ package com.example.myapplication.controller;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.net.Uri;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.ImageView;
@@ -72,17 +71,13 @@ public class ProfileActivity extends AppCompatActivity {
         if (firebaseUser != null) {
             String email = firebaseUser.getEmail();
             
-            // 1. Luôn ưu tiên hiển thị tên từ Firebase Auth trước
-            String name = firebaseUser.getDisplayName();
-            tvName.setText(name != null && !name.isEmpty() ? name : email);
-
-            // 2. Lấy dữ liệu chi tiết từ Local (Room)
+            // Lấy dữ liệu chi tiết từ Local (Room) hoặc Firebase
             new Thread(() -> {
                 User localUser = authManager.getUserByEmail(email);
                 if (localUser != null) {
                     updateUI(localUser);
                 } else {
-                    // 3. Nếu Local chưa có (do mới login máy mới), tải từ Firebase Database
+                    // Nếu Local chưa có, tải từ Firebase Database
                     authManager.syncUserFromFirebase(email, new AuthManager.AuthCallback() {
                         @Override
                         public void onSuccess(String message) {
@@ -93,9 +88,8 @@ public class ProfileActivity extends AppCompatActivity {
                         @Override
                         public void onFailure(String error) {
                             runOnUiThread(() -> {
+                                tvName.setText(email);
                                 tvUsername.setText("@user");
-                                tvRecipesCount.setText("0");
-                                nsvRecipes.setVisibility(View.GONE);
                             });
                         }
                     });
@@ -106,8 +100,12 @@ public class ProfileActivity extends AppCompatActivity {
 
     private void updateUI(User user) {
         runOnUiThread(() -> {
-            tvName.setText(user.fullName);
-            tvUsername.setText(user.username);
+            // Tên người dùng hiển thị to nhất (Họ tên đã nhập lúc Đăng ký)
+            tvName.setText(user.fullName != null && !user.fullName.isEmpty() ? user.fullName : "Người dùng");
+            
+            // Username (Mã ID @user...) hiển thị nhỏ bên dưới
+            tvUsername.setText(user.username != null ? user.username : "@user");
+            
             tvRecipesCount.setText(String.valueOf(user.recipesCount));
             tvFollowingCount.setText(String.valueOf(user.followingCount));
             tvFollowersCount.setText(String.valueOf(user.followersCount));
@@ -119,8 +117,6 @@ public class ProfileActivity extends AppCompatActivity {
                         .placeholder(R.drawable.ic_launcher_background)
                         .into(ivAvatar);
             }
-
-            nsvRecipes.setVisibility(user.recipesCount > 0 ? View.VISIBLE : View.GONE);
         });
     }
 
@@ -199,8 +195,8 @@ public class ProfileActivity extends AppCompatActivity {
             } else if (itemId == R.id.nav_upload) {
                 startActivity(new Intent(this, UploadActivity.class));
                 return true;
-            } else if (itemId == R.id.nav_notification) {
-                startActivity(new Intent(this, NotificationActivity.class));
+            } else if (itemId == R.id.nav_shopping) {
+                startActivity(new Intent(this, SearchActivity.class));
                 return true;
             }
             return false;

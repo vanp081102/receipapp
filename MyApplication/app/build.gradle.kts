@@ -49,8 +49,9 @@ dependencies {
     implementation(libs.firebase.storage)
     implementation(libs.play.services.auth)
     
-    // JavaMail
-    implementation(libs.javax.mail)
+    // JavaMail Android Edition
+    implementation(libs.android.mail)
+    implementation(libs.android.activation)
     
     // Glide for image loading
     implementation(libs.glide)
@@ -61,6 +62,18 @@ dependencies {
 
     // Lottie
     implementation(libs.lottie)
+
+    // Gson
+    implementation(libs.gson)
+
+    // ML Kit
+    implementation(libs.mlkit.image.labeling)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.translate)
+
+    // Networking & Scraping
+    implementation(libs.okhttp)
+    implementation(libs.jsoup)
 
     testImplementation(libs.junit)
     androidTestImplementation(libs.ext.junit)

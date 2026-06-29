@@ -20,11 +20,11 @@ import androidx.core.content.ContextCompat;
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.model.AppDatabase;
+import com.example.myapplication.model.AuthManager;
 import com.example.myapplication.model.Recipe;
 import com.example.myapplication.model.SyncManager;
 import com.example.myapplication.model.User;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.yalantis.ucrop.UCrop;
@@ -175,13 +175,13 @@ public class UploadStep2Activity extends AppCompatActivity {
     }
 
     private boolean validateInputs() {
-        return true; 
+        return true;
     }
 
     private void saveAndSyncRecipe() {
         progressDialog.show();
-        
-        String email = FirebaseAuth.getInstance().getCurrentUser().getEmail();
+
+        String email = AuthManager.getInstance(this).getCurrentUserEmail(this);
         
         StringBuilder sbIngredients = new StringBuilder();
         for (EditText et : ingredientEditTexts) {
@@ -194,12 +194,12 @@ public class UploadStep2Activity extends AppCompatActivity {
         
         StringBuilder sbSteps = new StringBuilder();
         StringBuilder sbStepImages = new StringBuilder();
-        
+
         for (int i = 0; i < llStepsContainer.getChildCount(); i++) {
             View stepView = llStepsContainer.getChildAt(i);
             EditText etStep = stepView.findViewById(R.id.etStepInput);
             ImageView ivStepImg = stepView.findViewById(R.id.up_step_img);
-            
+
             String text = etStep.getText().toString().trim();
             if (!text.isEmpty()) {
                 if (sbSteps.length() > 0) {
@@ -215,12 +215,12 @@ public class UploadStep2Activity extends AppCompatActivity {
         if (isEditMode) {
             updateExistingRecipe(email, sbIngredients.toString(), sbSteps.toString(), sbStepImages.toString());
         } else {
-            Recipe newRecipe = new Recipe(title, desc, category, duration, email, coverImageUri, 
+            Recipe newRecipe = new Recipe(title, desc, category, duration, email, coverImageUri,
                                           sbIngredients.toString(), sbSteps.toString(), sbStepImages.toString(), 0);
             SyncManager.getInstance(this).uploadRecipe(newRecipe, new SyncManager.SyncCallback() {
                 @Override
                 public void onSuccess(String firebaseId) {
-                    finishUpload();
+                    finishUpload(email);
                 }
                 @Override
                 public void onFailure(Exception e) {
@@ -231,24 +231,12 @@ public class UploadStep2Activity extends AppCompatActivity {
         }
     }
 
-    private void finishUpload() {
-        new Thread(() -> {
-            try {
-                AppDatabase db = AppDatabase.getInstance(getApplicationContext());
-                String email = FirebaseAuth.getInstance().getCurrentUser().getEmail();
-                User user = db.userDao().getUserByEmail(email);
-                if (user != null) {
-                    user.recipesCount++;
-                    db.userDao().update(user);
-                }
-                runOnUiThread(() -> {
-                    progressDialog.dismiss();
-                    showSuccessDialog();
-                });
-            } catch (Exception e) {
-                runOnUiThread(() -> progressDialog.dismiss());
-            }
-        }).start();
+    private void finishUpload(String email) {
+        // Recalculate is already handled by SyncManager.uploadRecipe
+        runOnUiThread(() -> {
+            progressDialog.dismiss();
+            showSuccessDialog();
+        });
     }
 
     private void updateExistingRecipe(String email, String ingredients, String steps, String stepImages) {
@@ -261,23 +249,26 @@ public class UploadStep2Activity extends AppCompatActivity {
         editRecipe.stepImages = stepImages;
         editRecipe.imageUri = coverImageUri;
 
-        DatabaseReference mDb = FirebaseDatabase.getInstance("https://sop-ddc42-default-rtdb.firebaseio.com").getReference();
-        mDb.child("recipes").child(editRecipe.firebaseId).setValue(editRecipe)
-            .addOnSuccessListener(aVoid -> {
+        // Xử lý upload ảnh trước khi lưu (nếu là ảnh local mới)
+        SyncManager.getInstance(this).uploadRecipe(editRecipe, new SyncManager.SyncCallback() {
+            @Override
+            public void onSuccess(String firebaseId) {
                 progressDialog.dismiss();
-                Toast.makeText(this, "Đã cập nhật công thức!", Toast.LENGTH_SHORT).show();
-                
-                // Trở lại HomeActivity và yêu cầu mở tab Profile
-                Intent intent = new Intent(this, HomeActivity.class);
+                Toast.makeText(UploadStep2Activity.this, "Đã cập nhật công thức!", Toast.LENGTH_SHORT).show();
+
+                Intent intent = new Intent(UploadStep2Activity.this, HomeActivity.class);
                 intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_NEW_TASK);
                 intent.putExtra("target_fragment", "profile");
                 startActivity(intent);
                 finish();
-            })
-            .addOnFailureListener(e -> {
+            }
+
+            @Override
+            public void onFailure(Exception e) {
                 progressDialog.dismiss();
-                Toast.makeText(this, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
-            });
+                Toast.makeText(UploadStep2Activity.this, "Lỗi update: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+            }
+        });
     }
 
     private void addIngredientField() {

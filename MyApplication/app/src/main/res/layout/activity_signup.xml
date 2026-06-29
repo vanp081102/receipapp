@@ -267,10 +267,10 @@
                 android:textColor="@color/primary_text"
                 android:textSize="17sp"
                 app:cornerRadius="28dp"
-                app:icon="@android:drawable/ic_menu_search"
+                app:icon="@drawable/ic_google"
                 app:iconGravity="textStart"
                 app:iconPadding="12dp"
-                app:iconTint="@android:color/holo_red_dark"
+                app:iconTint="@null"
                 app:layout_constraintTop_toBottomOf="@+id/tvOrContinue"
                 app:strokeColor="@color/edit_text_border" />
 

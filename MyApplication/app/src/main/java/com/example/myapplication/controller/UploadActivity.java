@@ -100,7 +100,7 @@ public class UploadActivity extends AppCompatActivity {
             
             int checkedChipId = cgCategory.getCheckedChipId();
             if (name.isEmpty() || desc.isEmpty() || checkedChipId == -1) {
-                Toast.makeText(this, getString(R.string.enter_account), Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Vui lòng nhập đầy đủ tên, mô tả và chọn danh mục", Toast.LENGTH_SHORT).show();
                 return;
             }
 

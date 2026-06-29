@@ -4,6 +4,9 @@
         android:id="@+id/menu_edit_profile"
         android:title="@string/edit_profile" />
     <item
+        android:id="@+id/menu_order_history"
+        android:title="Lịch sử mua hàng" />
+    <item
         android:id="@+id/menu_language"
         android:title="@string/menu_language" />
     <item

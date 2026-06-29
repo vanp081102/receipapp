@@ -4,24 +4,22 @@ import android.app.ProgressDialog;
 import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.model.AuthManager;
+import com.example.myapplication.model.SyncManager;
 import com.example.myapplication.model.User;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.storage.FirebaseStorage;
-import com.google.firebase.storage.StorageReference;
+import com.yalantis.ucrop.UCrop;
 
-import java.util.UUID;
+import java.io.File;
 
 public class EditProfileActivity extends AppCompatActivity {
 
@@ -34,12 +32,25 @@ public class EditProfileActivity extends AppCompatActivity {
     
     private static final long THREE_MONTHS_MS = 90L * 24 * 60 * 60 * 1000;
 
-    private final ActivityResultLauncher<Intent> imagePickerLauncher = registerForActivityResult(
+    // 1. Chọn ảnh từ thư viện
+    private final ActivityResultLauncher<String> imagePickerLauncher = registerForActivityResult(
+            new ActivityResultContracts.GetContent(),
+            uri -> {
+                if (uri != null) {
+                    startCrop(uri);
+                }
+            }
+    );
+
+    // 2. Nhận kết quả sau khi cắt ảnh (Crop)
+    private final ActivityResultLauncher<Intent> cropResultLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
                 if (result.getResultCode() == RESULT_OK && result.getData() != null) {
-                    selectedImageUri = result.getData().getData();
-                    Glide.with(this).load(selectedImageUri).circleCrop().into(ivAvatarEdit);
+                    selectedImageUri = UCrop.getOutput(result.getData());
+                    if (selectedImageUri != null) {
+                        Glide.with(this).load(selectedImageUri).circleCrop().into(ivAvatarEdit);
+                    }
                 }
             }
     );
@@ -63,51 +74,72 @@ public class EditProfileActivity extends AppCompatActivity {
         etFullName = findViewById(R.id.etFullName);
         etUsername = findViewById(R.id.etUsername);
         
-        findViewById(R.id.ivBack).setOnClickListener(v -> onBackPressed());
-        findViewById(R.id.cvAvatar).setOnClickListener(v -> openImagePicker());
+        findViewById(R.id.ivBack).setOnClickListener(v -> finish());
+        findViewById(R.id.cvAvatar).setOnClickListener(v -> imagePickerLauncher.launch("image/*"));
         findViewById(R.id.btnSave).setOnClickListener(v -> saveChanges());
     }
 
+    private void startCrop(Uri sourceUri) {
+        String fileName = "avatar_crop_" + System.currentTimeMillis() + ".jpg";
+        Uri destinationUri = Uri.fromFile(new File(getCacheDir(), fileName));
+
+        UCrop.Options options = new UCrop.Options();
+        options.setCompressionQuality(80);
+        options.setToolbarColor(ContextCompat.getColor(this, R.color.white));
+        options.setToolbarWidgetColor(ContextCompat.getColor(this, R.color.primary_text));
+        options.setActiveControlsWidgetColor(ContextCompat.getColor(this, R.color.accent_green));
+        options.setCircleDimmedLayer(true); // Hiển thị vòng tròn khi cắt ảnh đại diện
+
+        Intent intent = UCrop.of(sourceUri, destinationUri)
+                .withAspectRatio(1, 1) // Ảnh đại diện nên là hình vuông 1:1
+                .withMaxResultSize(500, 500)
+                .withOptions(options)
+                .getIntent(this);
+        
+        cropResultLauncher.launch(intent);
+    }
+
     private void loadCurrentUserData() {
-        FirebaseUser firebaseUser = FirebaseAuth.getInstance().getCurrentUser();
-        if (firebaseUser != null) {
+        String email = authManager.getCurrentUserEmail(this);
+        if (email != null) {
             new Thread(() -> {
-                currentUser = authManager.getUserByEmail(firebaseUser.getEmail());
+                currentUser = authManager.getUserByEmail(email);
                 runOnUiThread(() -> {
                     if (currentUser != null) {
                         etFullName.setText(currentUser.fullName);
-                        etUsername.setText(currentUser.username.replace("@", ""));
-                        if (currentUser.avatarPath != null) {
+                        etUsername.setText(currentUser.username != null ? currentUser.username.replace("@", "") : "");
+                        if (currentUser.avatarPath != null && !currentUser.avatarPath.isEmpty()) {
                             Glide.with(this).load(currentUser.avatarPath).circleCrop().into(ivAvatarEdit);
                         }
                     }
                 });
             }).start();
+        } else {
+            Toast.makeText(this, "Không tìm thấy thông tin đăng nhập", Toast.LENGTH_SHORT).show();
+            finish();
         }
     }
 
-    private void openImagePicker() {
-        Intent intent = new Intent(Intent.ACTION_PICK, MediaStore.Images.Media.EXTERNAL_CONTENT_URI);
-        imagePickerLauncher.launch(intent);
-    }
-
     private void saveChanges() {
-        if (currentUser == null) return;
+        if (currentUser == null) {
+            Toast.makeText(this, "Dữ liệu người dùng chưa được tải", Toast.LENGTH_SHORT).show();
+            return;
+        }
 
         String newFullName = etFullName.getText().toString().trim();
-        String newUsername = "@" + etUsername.getText().toString().trim().replace("@", "");
+        String rawUsername = etUsername.getText().toString().trim().replace("@", "");
+        String newUsername = "@" + rawUsername;
         
-        if (newFullName.isEmpty() || etUsername.getText().toString().isEmpty()) {
+        if (newFullName.isEmpty() || rawUsername.isEmpty()) {
             Toast.makeText(this, "Vui lòng không để trống thông tin", Toast.LENGTH_SHORT).show();
             return;
         }
 
         long currentTime = System.currentTimeMillis();
-        boolean nameChanged = !newFullName.equals(currentUser.fullName);
-        boolean usernameChanged = !newUsername.equals(currentUser.username);
+        boolean infoChanged = !newFullName.equals(currentUser.fullName) || !newUsername.equals(currentUser.username);
 
         // Logic 3 tháng 1 lần
-        if ((nameChanged || usernameChanged) && (currentTime - currentUser.lastProfileUpdate) < THREE_MONTHS_MS && currentUser.lastProfileUpdate != 0) {
+        if (infoChanged && (currentTime - currentUser.lastProfileUpdate) < THREE_MONTHS_MS && currentUser.lastProfileUpdate != 0) {
             Toast.makeText(this, "Bạn chỉ có thể đổi tên/ID 3 tháng một lần", Toast.LENGTH_LONG).show();
             return;
         }
@@ -117,37 +149,38 @@ public class EditProfileActivity extends AppCompatActivity {
         if (selectedImageUri != null) {
             uploadAvatarAndSave(newFullName, newUsername, currentTime);
         } else {
-            updateUserData(newFullName, newUsername, currentUser.avatarPath, currentTime);
+            updateUserData(newFullName, newUsername, currentUser.avatarPath, infoChanged ? currentTime : currentUser.lastProfileUpdate);
         }
     }
 
     private void uploadAvatarAndSave(String name, String username, long time) {
-        String fileName = "avatars/" + UUID.randomUUID().toString() + ".jpg";
-        StorageReference ref = FirebaseStorage.getInstance().getReference().child(fileName);
+        SyncManager.getInstance(this).uploadImage(selectedImageUri.toString(), "avatars", new SyncManager.ImageUploadCallback() {
+            @Override
+            public void onSuccess(String downloadUrl) {
+                runOnUiThread(() -> updateUserData(name, username, downloadUrl, time));
+            }
 
-        ref.putFile(selectedImageUri)
-                .addOnSuccessListener(taskSnapshot -> ref.getDownloadUrl().addOnSuccessListener(uri -> {
-                    updateUserData(name, username, uri.toString(), time);
-                }))
-                .addOnFailureListener(e -> {
+            @Override
+            public void onFailure(Exception e) {
+                runOnUiThread(() -> {
                     progressDialog.dismiss();
-                    Toast.makeText(this, "Lỗi upload ảnh: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                    Toast.makeText(EditProfileActivity.this, "Lỗi upload ảnh (ImgBB): " + e.getMessage(), Toast.LENGTH_SHORT).show();
                 });
+            }
+        });
     }
 
     private void updateUserData(String name, String username, String avatarUrl, long time) {
         currentUser.fullName = name;
         currentUser.username = username;
         currentUser.avatarPath = avatarUrl;
-        if (!name.equals(currentUser.fullName) || !username.equals(currentUser.username)) {
-            currentUser.lastProfileUpdate = time;
-        }
+        currentUser.lastProfileUpdate = time;
 
         new Thread(() -> {
-            authManager.updateUser(currentUser); // Hàm này giờ đã đẩy lên cả Firebase Cloud
+            authManager.updateUser(currentUser);
             runOnUiThread(() -> {
                 progressDialog.dismiss();
-                Toast.makeText(this, "Cập nhật profile thành công!", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Cập nhật hồ sơ thành công!", Toast.LENGTH_SHORT).show();
                 finish();
             });
         }).start();

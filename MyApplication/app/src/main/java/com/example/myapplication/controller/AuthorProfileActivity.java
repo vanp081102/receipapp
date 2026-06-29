@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.GridLayout;
+import android.widget.LinearLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -15,8 +16,10 @@ import androidx.core.content.ContextCompat;
 import com.bumptech.glide.Glide;
 import com.example.myapplication.R;
 import com.example.myapplication.model.AppDatabase;
+import com.example.myapplication.model.AuthManager;
 import com.example.myapplication.model.Notification;
 import com.example.myapplication.model.Recipe;
+import com.example.myapplication.model.SyncManager;
 import com.example.myapplication.model.User;
 import com.example.myapplication.model.TimeUtils;
 import com.google.android.material.button.MaterialButton;
@@ -26,7 +29,6 @@ import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
-import com.google.firebase.database.ServerValue;
 import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
 import java.util.List;
@@ -42,6 +44,7 @@ public class AuthorProfileActivity extends AppCompatActivity {
     private User currentUser;
     private boolean isFollowing = false;
     private DatabaseReference mDatabase;
+    private String currentUserEmail, authorEmail;
     private String currentUserEmailEncoded, authorEmailEncoded;
 
     @Override
@@ -49,16 +52,53 @@ public class AuthorProfileActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_author_profile);
 
+        mDatabase = FirebaseDatabase.getInstance("https://sop-ddc42-default-rtdb.firebaseio.com").getReference();
+        
         author = (User) getIntent().getSerializableExtra("author");
-        if (author == null) {
-            finish();
-            return;
+        if (author != null) {
+            setupActivity();
+        } else {
+            String email = getIntent().getStringExtra("authorEmail");
+            if (email != null) {
+                loadAuthorByEmail(email);
+            } else {
+                finish();
+            }
+        }
+    }
+
+    private void loadAuthorByEmail(String email) {
+        String encodedEmail = SyncManager.getInstance(this).encodeEmail(email);
+        mDatabase.child("users").child(encodedEmail).addListenerForSingleValueEvent(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                author = snapshot.getValue(User.class);
+                if (author != null) {
+                    setupActivity();
+                } else {
+                    Toast.makeText(AuthorProfileActivity.this, "Không tìm thấy người dùng", Toast.LENGTH_SHORT).show();
+                    finish();
+                }
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                finish();
+            }
+        });
+    }
+
+    private void setupActivity() {
+        authorEmail = author.email;
+        authorEmailEncoded = SyncManager.getInstance(this).encodeEmail(authorEmail);
+        
+        currentUserEmail = AuthManager.getInstance(this).getCurrentUserEmail(this);
+        if (currentUserEmail != null) {
+            currentUserEmailEncoded = SyncManager.getInstance(this).encodeEmail(currentUserEmail);
         }
 
-        mDatabase = FirebaseDatabase.getInstance("https://sop-ddc42-default-rtdb.firebaseio.com").getReference();
-        String currentEmail = FirebaseAuth.getInstance().getCurrentUser().getEmail();
-        currentUserEmailEncoded = currentEmail.replace(".", ",");
-        authorEmailEncoded = author.email.replace(".", ",");
+        // Đồng bộ toàn bộ chỉ số khi vào profile
+        SyncManager.getInstance(this).syncAllUserStats(authorEmail);
 
         initViews();
         loadCurrentUserData();
@@ -70,6 +110,7 @@ public class AuthorProfileActivity extends AppCompatActivity {
     }
 
     private void loadCurrentUserData() {
+        if (currentUserEmailEncoded == null) return;
         mDatabase.child("users").child(currentUserEmailEncoded).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -97,7 +138,27 @@ public class AuthorProfileActivity extends AppCompatActivity {
         
         btnFollow.setOnClickListener(v -> toggleFollow());
 
-        if (author.email.equals(FirebaseAuth.getInstance().getCurrentUser().getEmail())) {
+        // Click listeners for stats
+        LinearLayout llFollowing = (LinearLayout) tvFollowingCount.getParent();
+        LinearLayout llFollowers = (LinearLayout) tvFollowersCount.getParent();
+
+        llFollowing.setOnClickListener(v -> {
+            Intent intent = new Intent(this, UserListActivity.class);
+            intent.putExtra("type", "following");
+            intent.putExtra("userEmailEncoded", authorEmailEncoded);
+            intent.putExtra("title", "Đang theo dõi");
+            startActivity(intent);
+        });
+
+        llFollowers.setOnClickListener(v -> {
+            Intent intent = new Intent(this, UserListActivity.class);
+            intent.putExtra("type", "followers");
+            intent.putExtra("userEmailEncoded", authorEmailEncoded);
+            intent.putExtra("title", "Người theo dõi");
+            startActivity(intent);
+        });
+
+        if (author.email.equals(currentUserEmail)) {
             btnFollow.setVisibility(View.GONE);
         }
     }
@@ -120,6 +181,7 @@ public class AuthorProfileActivity extends AppCompatActivity {
     }
 
     private void checkFollowStatus() {
+        if (currentUserEmailEncoded == null) return;
         mDatabase.child("follows").child(currentUserEmailEncoded).child("following").child(authorEmailEncoded)
                 .addValueEventListener(new ValueEventListener() {
                     @Override
@@ -133,29 +195,16 @@ public class AuthorProfileActivity extends AppCompatActivity {
     }
 
     private void toggleFollow() {
-        if (currentUser == null) {
-            Toast.makeText(this, "Đang tải dữ liệu, vui lòng thử lại sau", Toast.LENGTH_SHORT).show();
+        if (currentUserEmail == null) {
+            Toast.makeText(this, "Vui lòng đăng nhập để thực hiện chức năng này", Toast.LENGTH_SHORT).show();
             return;
         }
 
-        DatabaseReference followingRef = mDatabase.child("follows").child(currentUserEmailEncoded).child("following").child(authorEmailEncoded);
-        DatabaseReference followerRef = mDatabase.child("follows").child(authorEmailEncoded).child("followers").child(currentUserEmailEncoded);
-        DatabaseReference authorCountRef = mDatabase.child("users").child(authorEmailEncoded).child("followersCount");
-        DatabaseReference userCountRef = mDatabase.child("users").child(currentUserEmailEncoded).child("followingCount");
-
         if (!isFollowing) {
-            // Follow
-            followingRef.setValue(true);
-            followerRef.setValue(true);
-            authorCountRef.setValue(ServerValue.increment(1));
-            userCountRef.setValue(ServerValue.increment(1));
+            SyncManager.getInstance(this).followUser(currentUserEmail, authorEmail);
             sendFollowNotification();
         } else {
-            // Unfollow
-            followingRef.removeValue();
-            followerRef.removeValue();
-            authorCountRef.setValue(ServerValue.increment(-1));
-            userCountRef.setValue(ServerValue.increment(-1));
+            SyncManager.getInstance(this).unfollowUser(currentUserEmail, authorEmail);
         }
     }
 
@@ -188,9 +237,7 @@ public class AuthorProfileActivity extends AppCompatActivity {
                 User updatedAuthor = snapshot.getValue(User.class);
                 if (updatedAuthor != null) {
                     author = updatedAuthor;
-                    tvFollowersCount.setText(String.valueOf(author.followersCount));
-                    tvFollowingCount.setText(String.valueOf(author.followingCount));
-                    tvRecipesCount.setText(String.valueOf(author.recipesCount));
+                    displayAuthorData();
                     // Cập nhật local DB
                     new Thread(() -> AppDatabase.getInstance(AuthorProfileActivity.this).userDao().insertOrUpdate(updatedAuthor)).start();
                 }
@@ -222,25 +269,60 @@ public class AuthorProfileActivity extends AppCompatActivity {
     }
 
     private void loadAuthorRecipes() {
-        new Thread(() -> {
-            List<Recipe> results = AppDatabase.getInstance(this).recipeDao().getRecipesByAuthor(author.email);
-            runOnUiThread(() -> displayRecipes(results));
-        }).start();
+        mDatabase.child("recipes").orderByChild("authorEmail").equalTo(author.email)
+                .addListenerForSingleValueEvent(new ValueEventListener() {
+                    @Override
+                    public void onDataChange(@NonNull DataSnapshot snapshot) {
+                        List<Recipe> recipes = new ArrayList<>();
+                        for (DataSnapshot ds : snapshot.getChildren()) {
+                            Recipe r = ds.getValue(Recipe.class);
+                            if (r != null) {
+                                r.firebaseId = ds.getKey();
+                                recipes.add(r);
+                            }
+                        }
+                        displayRecipes(recipes);
+                    }
+                    @Override
+                    public void onCancelled(@NonNull DatabaseError error) {}
+                });
     }
 
     private void loadAuthorLikedRecipes() {
-        mDatabase.child("user_likes").child(authorEmailEncoded).addListenerForSingleValueEvent(new ValueEventListener() {
+        String encodedEmail = SyncManager.getInstance(this).encodeEmail(author.email);
+        mDatabase.child("user_likes").child(encodedEmail).addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 List<Recipe> likedRecipes = new ArrayList<>();
-                new Thread(() -> {
-                    for (DataSnapshot ds : snapshot.getChildren()) {
-                        String recipeId = ds.getKey();
-                        Recipe r = AppDatabase.getInstance(AuthorProfileActivity.this).recipeDao().getRecipeByFirebaseId(recipeId);
-                        if (r != null) likedRecipes.add(r);
-                    }
-                    runOnUiThread(() -> displayRecipes(likedRecipes));
-                }).start();
+                int totalLiked = (int) snapshot.getChildrenCount();
+                if (totalLiked == 0) {
+                    displayRecipes(likedRecipes);
+                    return;
+                }
+
+                final int[] loadedCount = {0};
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    String recipeId = ds.getKey();
+                    mDatabase.child("recipes").child(recipeId).addListenerForSingleValueEvent(new ValueEventListener() {
+                        @Override
+                        public void onDataChange(@NonNull DataSnapshot recipeSnapshot) {
+                            Recipe r = recipeSnapshot.getValue(Recipe.class);
+                            if (r != null) {
+                                r.firebaseId = recipeSnapshot.getKey();
+                                likedRecipes.add(r);
+                            }
+                            loadedCount[0]++;
+                            if (loadedCount[0] == totalLiked) {
+                                displayRecipes(likedRecipes);
+                            }
+                        }
+                        @Override
+                        public void onCancelled(@NonNull DatabaseError error) {
+                            loadedCount[0]++;
+                            if (loadedCount[0] == totalLiked) displayRecipes(likedRecipes);
+                        }
+                    });
+                }
             }
             @Override
             public void onCancelled(@NonNull DatabaseError error) {}
@@ -258,35 +340,35 @@ public class AuthorProfileActivity extends AppCompatActivity {
             ImageView ivLike = itemView.findViewById(R.id.ivLike);
             TextView tvTitle = itemView.findViewById(R.id.tvRecipeTitle);
             TextView tvInfo = itemView.findViewById(R.id.tvRecipeInfo);
+            TextView tvLikesCount = itemView.findViewById(R.id.tvLikesCount);
+            TextView tvCommentsCount = itemView.findViewById(R.id.tvCommentsCount);
 
             tvTitle.setText(recipe.title);
             String timeAgo = TimeUtils.getTimeAgo(recipe.timestamp);
             tvInfo.setText(recipe.category + " • " + timeAgo);
+            tvLikesCount.setText(String.valueOf(recipe.likesCount));
+            tvCommentsCount.setText(String.valueOf(recipe.commentsCount));
             
             Glide.with(this).load(recipe.imageUri)
                     .placeholder(R.drawable.ic_launcher_background)
                     .into(ivThumb);
 
-            updateLikeIcon(ivLike, recipe.isLiked);
+            // Kiểm tra trạng thái Like từ Local
+            new Thread(() -> {
+                Recipe localRecipe = AppDatabase.getInstance(this).recipeDao().getRecipeByFirebaseId(recipe.firebaseId);
+                boolean isLiked = localRecipe != null && localRecipe.isLiked;
+                runOnUiThread(() -> updateLikeIcon(ivLike, isLiked));
+            }).start();
 
             ivLike.setOnClickListener(v -> {
-                recipe.isLiked = !recipe.isLiked;
-                if (recipe.isLiked) {
-                    recipe.likesCount++;
-                } else {
-                    recipe.likesCount = Math.max(0, recipe.likesCount - 1);
+                String currentEmail = AuthManager.getInstance(this).getCurrentUserEmail(this);
+                if (currentEmail == null) {
+                    Toast.makeText(this, "Vui lòng đăng nhập để like", Toast.LENGTH_SHORT).show();
+                    return;
                 }
-                updateLikeIcon(ivLike, recipe.isLiked);
                 
-                new Thread(() -> {
-                    AppDatabase.getInstance(this).recipeDao().update(recipe);
-                    if (recipe.firebaseId != null) {
-                        mDatabase.child("recipes").child(recipe.firebaseId).child("likesCount").setValue(recipe.likesCount);
-                        String emailEncoded = FirebaseAuth.getInstance().getCurrentUser().getEmail().replace(".", ",");
-                        mDatabase.child("recipe_likes").child(recipe.firebaseId).child(emailEncoded).setValue(recipe.isLiked ? true : null);
-                        mDatabase.child("user_likes").child(emailEncoded).child(recipe.firebaseId).setValue(recipe.isLiked ? true : null);
-                    }
-                }).start();
+                // Logic like sẽ được xử lý trong RecipeDetailActivity khi nhấn vào bài
+                // Ở đây ta chỉ cho phép xem, hoặc bạn có thể thêm logic like realtime tại đây
             });
 
             itemView.setOnClickListener(v -> {

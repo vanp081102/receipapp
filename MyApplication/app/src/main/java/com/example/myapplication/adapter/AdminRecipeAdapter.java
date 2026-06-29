@@ -20,6 +20,7 @@ public class AdminRecipeAdapter extends RecyclerView.Adapter<AdminRecipeAdapter.
     private OnRecipeClickListener listener;
 
     public interface OnRecipeClickListener {
+        void onEditClick(Recipe recipe);
         void onDeleteClick(Recipe recipe);
         void onItemClick(Recipe recipe);
     }
@@ -53,6 +54,7 @@ public class AdminRecipeAdapter extends RecyclerView.Adapter<AdminRecipeAdapter.
             Glide.with(context).load(recipe.imageUri).into(holder.ivThumb);
         }
 
+        holder.ivEdit.setOnClickListener(v -> listener.onEditClick(recipe));
         holder.ivDelete.setOnClickListener(v -> listener.onDeleteClick(recipe));
         holder.itemView.setOnClickListener(v -> listener.onItemClick(recipe));
     }
@@ -63,12 +65,13 @@ public class AdminRecipeAdapter extends RecyclerView.Adapter<AdminRecipeAdapter.
     }
 
     public static class ViewHolder extends RecyclerView.ViewHolder {
-        ImageView ivThumb, ivDelete;
+        ImageView ivThumb, ivEdit, ivDelete;
         TextView tvTitle, tvAuthor, tvCategory;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             ivThumb = itemView.findViewById(R.id.ivThumb);
+            ivEdit = itemView.findViewById(R.id.ivEdit);
             ivDelete = itemView.findViewById(R.id.ivDelete);
             tvTitle = itemView.findViewById(R.id.tvTitle);
             tvAuthor = itemView.findViewById(R.id.tvAuthor);

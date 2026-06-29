@@ -15,6 +15,12 @@ glide = "4.16.0"
 ucrop = "2.2.8"
 javamail = "1.6.2"
 lottie = "6.1.0"
+gson = "2.13.2"
+mlkit-image-labeling = "17.0.9"
+mlkit-text-recognition = "16.0.1"
+mlkit-translate = "17.0.1"
+okhttp = "4.12.0"
+jsoup = "1.17.2"
 
 [libraries]
 junit = { group = "junit", name = "junit", version.ref = "junit" }
@@ -35,8 +41,15 @@ firebase-storage = { group = "com.google.firebase", name = "firebase-storage" }
 play-services-auth = { group = "com.google.android.gms", name = "play-services-auth", version.ref = "playServicesAuth" }
 glide = { group = "com.github.bumptech.glide", name = "glide", version.ref = "glide" }
 ucrop = { group = "com.github.yalantis", name = "ucrop", version.ref = "ucrop" }
-javax-mail = { group = "com.sun.mail", name = "javax.mail", version.ref = "javamail" }
+android-mail = { group = "com.sun.mail", name = "android-mail", version.ref = "javamail" }
+android-activation = { group = "com.sun.mail", name = "android-activation", version.ref = "javamail" }
 lottie = { group = "com.airbnb.android", name = "lottie", version.ref = "lottie" }
+gson = { group = "com.google.code.gson", name = "gson", version.ref = "gson" }
+mlkit-image-labeling = { group = "com.google.mlkit", name = "image-labeling", version.ref = "mlkit-image-labeling" }
+mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkit-text-recognition" }
+mlkit-translate = { group = "com.google.mlkit", name = "translate", version.ref = "mlkit-translate" }
+okhttp = { group = "com.squareup.okhttp3", name = "okhttp", version.ref = "okhttp" }
+jsoup = { group = "org.jsoup", name = "jsoup", version.ref = "jsoup" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }

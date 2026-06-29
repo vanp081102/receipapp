@@ -22,7 +22,7 @@
         android:id="@+id/tvTitle"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:text="Lựa chọn Scan"
+        android:text="@string/scan_options"
         android:textColor="@color/primary_text"
         android:textSize="20sp"
         android:textStyle="bold"
@@ -68,7 +68,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Món nước"
+                    android:text="@string/liquid_dish"
                     android:textColor="@color/primary_text"
                     android:textSize="18sp"
                     android:textStyle="bold" />
@@ -103,7 +103,7 @@
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
-                    android:text="Nguyên liệu"
+                    android:text="@string/ingredients_label"
                     android:textColor="@color/primary_text"
                     android:textSize="18sp"
                     android:textStyle="bold" />

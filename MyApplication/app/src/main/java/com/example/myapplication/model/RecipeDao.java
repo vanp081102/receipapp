@@ -3,13 +3,14 @@ package com.example.myapplication.model;
 import androidx.room.Dao;
 import androidx.room.Delete;
 import androidx.room.Insert;
+import androidx.room.OnConflictStrategy;
 import androidx.room.Query;
 import androidx.room.Update;
 import java.util.List;
 
 @Dao
 public interface RecipeDao {
-    @Insert
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
     void insert(Recipe recipe);
 
     @Update
@@ -17,6 +18,9 @@ public interface RecipeDao {
 
     @Delete
     void delete(Recipe recipe);
+
+    @Query("DELETE FROM recipes WHERE firebaseId = :firebaseId")
+    void deleteByFirebaseId(String firebaseId);
 
     @Query("SELECT * FROM recipes ORDER BY timestamp DESC")
     List<Recipe> getAllRecipes();

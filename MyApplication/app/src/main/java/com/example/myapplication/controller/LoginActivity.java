@@ -10,6 +10,7 @@ import android.os.Bundle;
 import android.util.DisplayMetrics;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ProgressBar;
 import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
@@ -35,6 +36,7 @@ import java.util.Locale;
 public class LoginActivity extends AppCompatActivity {
 
     private EditText etEmail, etPassword;
+    private ProgressBar pbLoading;
     private AuthManager authManager;
     private SharedPreferences loginPrefs;
     private GoogleSignInClient mGoogleSignInClient;
@@ -55,10 +57,15 @@ public class LoginActivity extends AppCompatActivity {
                         GoogleSignInAccount account = task.getResult(ApiException.class);
                         if (account != null) {
                             firebaseAuthWithGoogle(account.getIdToken());
+                        } else {
+                            setLoading(false);
                         }
                     } catch (ApiException e) {
+                        setLoading(false);
                         Toast.makeText(this, "Google sign in failed: " + e.getMessage(), Toast.LENGTH_SHORT).show();
                     }
+                } else {
+                    setLoading(false);
                 }
             }
     );
@@ -107,6 +114,7 @@ public class LoginActivity extends AppCompatActivity {
     private void initViews() {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
+        pbLoading = findViewById(R.id.pbLoading);
     }
 
     private void handleSignupData() {
@@ -128,6 +136,8 @@ public class LoginActivity extends AppCompatActivity {
                     return;
                 }
 
+                setLoading(true);
+
                 if (email.equals("admin@admin.com") && password.equals("admin123")) {
                     handleAdminLogin(email, password);
                     return;
@@ -140,6 +150,7 @@ public class LoginActivity extends AppCompatActivity {
                             if (isFinishing()) return;
                             if (user != null) {
                                 if (user.isLocked) {
+                                    setLoading(false);
                                     Toast.makeText(this, "Tài khoản của bạn đã bị khóa", Toast.LENGTH_LONG).show();
                                     return;
                                 }
@@ -151,14 +162,19 @@ public class LoginActivity extends AppCompatActivity {
                                         handleSuccessfulLogin(email, password);
                                     }
                                 } else {
+                                    setLoading(false);
                                     Toast.makeText(this, "Mật khẩu không chính xác", Toast.LENGTH_SHORT).show();
                                 }
                             } else {
+                                setLoading(false);
                                 Toast.makeText(this, "Người dùng không tồn tại", Toast.LENGTH_SHORT).show();
                             }
                         });
                     } catch (Exception e) {
-                        runOnUiThread(() -> Toast.makeText(this, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                        runOnUiThread(() -> {
+                            setLoading(false);
+                            Toast.makeText(this, "Lỗi: " + e.getMessage(), Toast.LENGTH_SHORT).show();
+                        });
                     }
                 }).start();
             });
@@ -168,6 +184,7 @@ public class LoginActivity extends AppCompatActivity {
         if (btnGoogle != null) {
             btnGoogle.setOnClickListener(v -> {
                 if (mGoogleSignInClient != null) {
+                    setLoading(true);
                     // Force sign out to show account picker every time
                     mGoogleSignInClient.signOut().addOnCompleteListener(task -> {
                         Intent signInIntent = mGoogleSignInClient.getSignInIntent();
@@ -195,6 +212,8 @@ public class LoginActivity extends AppCompatActivity {
                 editor.putBoolean(KEY_IS_LOGGED_IN, true);
                 editor.putString(KEY_CURRENT_USER_EMAIL, email);
                 editor.apply();
+
+                setLoading(false);
 
                 if (task.isSuccessful()) {
                     Toast.makeText(this, "Chào mừng Admin!", Toast.LENGTH_SHORT).show();
@@ -225,6 +244,7 @@ public class LoginActivity extends AppCompatActivity {
                         
                         User user = authManager.getUserByEmail(email);
                         runOnUiThread(() -> {
+                            setLoading(false);
                             if (user != null && user.isLocked) {
                                 Toast.makeText(LoginActivity.this, "Tài khoản đã bị khóa", Toast.LENGTH_SHORT).show();
                                 FirebaseAuth.getInstance().signOut();
@@ -238,6 +258,7 @@ public class LoginActivity extends AppCompatActivity {
 
             @Override
             public void onFailure(String error) {
+                setLoading(false);
                 Toast.makeText(LoginActivity.this, "Lỗi Google: " + error, Toast.LENGTH_SHORT).show();
             }
         });
@@ -249,6 +270,7 @@ public class LoginActivity extends AppCompatActivity {
         editor.putString(KEY_CURRENT_USER_EMAIL, email);
         editor.apply();
 
+        setLoading(false);
         Toast.makeText(this, "Đăng nhập thành công!", Toast.LENGTH_SHORT).show();
         showLanguageSelectionAndNavigate(HomeActivity.class);
     }
@@ -281,5 +303,17 @@ public class LoginActivity extends AppCompatActivity {
         
         SharedPreferences langPrefs = getSharedPreferences("Settings", Context.MODE_PRIVATE);
         langPrefs.edit().putString("My_Lang", langCode).apply();
+    }
+
+    private void setLoading(boolean isLoading) {
+        if (pbLoading != null) {
+            pbLoading.setVisibility(isLoading ? View.VISIBLE : View.GONE);
+        }
+        
+        // Vô hiệu hóa các nút bấm khi đang load để tránh nhấn nhiều lần
+        View btnLogin = findViewById(R.id.btnLogin);
+        View btnGoogle = findViewById(R.id.btnGoogle);
+        if (btnLogin != null) btnLogin.setEnabled(!isLoading);
+        if (btnGoogle != null) btnGoogle.setEnabled(!isLoading);
     }
 }

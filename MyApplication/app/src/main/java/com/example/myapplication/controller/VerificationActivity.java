@@ -1,5 +1,6 @@
 package com.example.myapplication.controller;
 
+import android.app.ProgressDialog;
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.CountDownTimer;
@@ -23,11 +24,12 @@ public class VerificationActivity extends AppCompatActivity {
 
     private EditText[] etOtps = new EditText[6];
     private MaterialCardView[] cvOtps = new MaterialCardView[6];
-    private TextView tvTimer;
-    private Button btnSendAgain;
+    private TextView tvTimer, tvSentCode;
+    private Button btnSendAgain, btnVerify;
     private AuthManager authManager;
     private String fullName, email, password, flow;
     private CountDownTimer countDownTimer;
+    private ProgressDialog progressDialog;
     private static final long START_TIME_IN_MILLIS = 180000;
 
     @Override
@@ -37,6 +39,7 @@ public class VerificationActivity extends AppCompatActivity {
 
         authManager = AuthManager.getInstance(this);
         
+        // Nhận dữ liệu từ Intent
         fullName = getIntent().getStringExtra("full_name");
         email = getIntent().getStringExtra("email");
         password = getIntent().getStringExtra("password");
@@ -45,12 +48,13 @@ public class VerificationActivity extends AppCompatActivity {
         initViews();
         setupOtpInputs();
 
-        ImageView ivBack = findViewById(R.id.ivBack);
-        Button btnVerify = findViewById(R.id.btnVerify);
+        // Cập nhật text hiển thị email đã gửi
+        if (email != null) {
+            tvSentCode.setText("Mã xác minh đã được gửi đến " + email);
+        }
 
-        ivBack.setOnClickListener(v -> onBackPressed());
-
-        startTimer();
+        // Tự động gửi OTP khi vừa vào giao diện
+        sendOTP();
 
         btnVerify.setOnClickListener(v -> {
             StringBuilder sb = new StringBuilder();
@@ -58,7 +62,7 @@ public class VerificationActivity extends AppCompatActivity {
             String code = sb.toString();
 
             if (code.length() < 6) {
-                Toast.makeText(this, "Vui lòng nhập đầy đủ 6 chữ số", Toast.LENGTH_SHORT).show();
+                Toast.makeText(this, "Vui lòng nhập đủ 6 chữ số", Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -69,30 +73,52 @@ public class VerificationActivity extends AppCompatActivity {
             }
         });
 
-        btnSendAgain.setOnClickListener(v -> {
-            authManager.sendEmailOTP(email, new EmailSender.EmailCallback() {
-                @Override
-                public void onSuccess() {
-                    runOnUiThread(() -> {
-                        Toast.makeText(VerificationActivity.this, "Mã mới đã được gửi", Toast.LENGTH_SHORT).show();
-                        resetTimer();
-                    });
-                }
+        btnSendAgain.setOnClickListener(v -> sendOTP());
 
-                @Override
-                public void onFailure(String error) {
-                    runOnUiThread(() -> Toast.makeText(VerificationActivity.this, "Lỗi: " + error, Toast.LENGTH_SHORT).show());
-                }
-            });
+        ImageView ivBack = findViewById(R.id.ivBack);
+        ivBack.setOnClickListener(v -> finish());
+    }
+
+    private void sendOTP() {
+        if (progressDialog == null) {
+            progressDialog = new ProgressDialog(this);
+            progressDialog.setMessage("Đang gửi mã xác minh...");
+            progressDialog.setCancelable(false);
+        }
+        progressDialog.show();
+
+        authManager.sendEmailOTP(email, new EmailSender.EmailCallback() {
+            @Override
+            public void onSuccess() {
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    Toast.makeText(VerificationActivity.this, "Mã OTP đã được gửi", Toast.LENGTH_SHORT).show();
+                    resetTimer();
+                });
+            }
+
+            @Override
+            public void onFailure(String error) {
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    Toast.makeText(VerificationActivity.this, "Lỗi gửi mã: " + error, Toast.LENGTH_LONG).show();
+                });
+            }
         });
     }
 
     private void handleVerificationSuccess() {
         if (countDownTimer != null) countDownTimer.cancel();
+        
         if ("signup".equals(flow)) {
+            progressDialog.setMessage("Đang tạo tài khoản...");
+            progressDialog.show();
+            
             new Thread(() -> {
-                if (authManager.register(email, password, fullName)) {
-                    runOnUiThread(() -> {
+                boolean success = authManager.register(email, password, fullName);
+                runOnUiThread(() -> {
+                    progressDialog.dismiss();
+                    if (success) {
                         Toast.makeText(this, "Đăng ký thành công!", Toast.LENGTH_SHORT).show();
                         Intent intent = new Intent(VerificationActivity.this, LoginActivity.class);
                         intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK);
@@ -101,10 +127,10 @@ public class VerificationActivity extends AppCompatActivity {
                         intent.putExtra("is_from_signup", true);
                         startActivity(intent);
                         finish();
-                    });
-                } else {
-                    runOnUiThread(() -> Toast.makeText(this, "Email đã tồn tại hoặc có lỗi xảy ra", Toast.LENGTH_SHORT).show());
-                }
+                    } else {
+                        Toast.makeText(this, "Có lỗi xảy ra khi đăng ký", Toast.LENGTH_SHORT).show();
+                    }
+                });
             }).start();
         } else if ("recovery".equals(flow)) {
             Intent intent = new Intent(VerificationActivity.this, NewPasswordActivity.class);
@@ -124,7 +150,10 @@ public class VerificationActivity extends AppCompatActivity {
         }
         
         tvTimer = findViewById(R.id.tvTimer);
+        tvSentCode = findViewById(R.id.tvSentCode);
         btnSendAgain = findViewById(R.id.btnSendAgain);
+        btnVerify = findViewById(R.id.btnVerify);
+        
         btnSendAgain.setEnabled(false);
         btnSendAgain.setAlpha(0.5f);
     }
@@ -161,7 +190,7 @@ public class VerificationActivity extends AppCompatActivity {
 
     private void updateStroke(MaterialCardView card, boolean active) {
         if (active) {
-            card.setStrokeColor(getResources().getColor(R.color.accent_green));
+            card.setStrokeColor(getResources().getColor(R.color.success_green));
             card.setStrokeWidth(4);
         } else {
             card.setStrokeColor(getResources().getColor(R.color.edit_text_border));
@@ -170,6 +199,9 @@ public class VerificationActivity extends AppCompatActivity {
     }
 
     private void startTimer() {
+        btnSendAgain.setEnabled(false);
+        btnSendAgain.setAlpha(0.5f);
+
         countDownTimer = new CountDownTimer(START_TIME_IN_MILLIS, 1000) {
             @Override
             public void onTick(long millisUntilFinished) {

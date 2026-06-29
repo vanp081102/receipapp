@@ -3,6 +3,7 @@ package com.example.myapplication.controller;
 import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -48,6 +49,11 @@ public class NotificationActivity extends AppCompatActivity {
         rvNotifications.setLayoutManager(new LinearLayoutManager(this));
         adapter = new NotificationAdapter(notificationList);
         rvNotifications.setAdapter(adapter);
+
+        ImageView ivBack = findViewById(R.id.ivBack);
+        if (ivBack != null) {
+            ivBack.setOnClickListener(v -> onBackPressed());
+        }
     }
 
     private void loadNotifications() {
@@ -72,28 +78,35 @@ public class NotificationActivity extends AppCompatActivity {
 
     private void setupNavigation() {
         BottomNavigationView bottomNav = findViewById(R.id.bottomNavNotification);
-        bottomNav.setSelectedItemId(R.id.nav_notification);
+        if (bottomNav != null) {
+            bottomNav.setSelectedItemId(R.id.nav_shopping);
 
-        bottomNav.setOnItemSelectedListener(item -> {
-            int itemId = item.getItemId();
-            if (itemId == R.id.nav_home) {
-                startActivity(new Intent(this, HomeActivity.class));
-                finish();
-                return true;
-            } else if (itemId == R.id.nav_upload) {
-                startActivity(new Intent(this, UploadActivity.class));
-                return true;
-            } else if (itemId == R.id.nav_profile) {
-                startActivity(new Intent(this, ProfileActivity.class));
-                finish();
-                return true;
-            }
-            return false;
-        });
+            bottomNav.setOnItemSelectedListener(item -> {
+                int itemId = item.getItemId();
+                if (itemId == R.id.nav_home) {
+                    startActivity(new Intent(this, HomeActivity.class));
+                    finish();
+                    return true;
+                } else if (itemId == R.id.nav_upload) {
+                    startActivity(new Intent(this, UploadActivity.class));
+                    return true;
+                } else if (itemId == R.id.nav_shopping) {
+                    startActivity(new Intent(this, SearchActivity.class));
+                    return true;
+                } else if (itemId == R.id.nav_profile) {
+                    startActivity(new Intent(this, ProfileActivity.class));
+                    finish();
+                    return true;
+                }
+                return false;
+            });
+        }
 
         FloatingActionButton fabScan = findViewById(R.id.fabScanNotification);
-        fabScan.setOnClickListener(v -> {
-            Toast.makeText(this, "Chức năng Quét", Toast.LENGTH_SHORT).show();
-        });
+        if (fabScan != null) {
+            fabScan.setOnClickListener(v -> {
+                Toast.makeText(this, "Chức năng Quét", Toast.LENGTH_SHORT).show();
+            });
+        }
     }
 }
